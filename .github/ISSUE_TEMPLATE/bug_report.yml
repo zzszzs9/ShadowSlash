@@ -1,0 +1,36 @@
+name: 缺陷报告 / Bug Report
+description: 游戏崩溃、报错或行为不符合预期
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 游戏版本 / Game Version
+      placeholder: 例如 v40.3.0
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 系统与引擎版本
+      placeholder: Windows 11 / Linux；Godot 4.3 或 4.4.1
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请说明武器、魂印、房间及是否使用了自定义 Seed
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台日志 / 报错截图
+      render: shell

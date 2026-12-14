@@ -1,0 +1,61 @@
+name: ShadowSlash CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  static-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run static QA verifier
+        run: |
+          python3 tools/verify_project.py
+          python3 tools/sync_translations.py --check
+
+  headless-smoke:
+    runs-on: ubuntu-latest
+    needs: static-qa
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: [ "4.3-stable", "4.4.1-stable" ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot ${{ matrix.godot }}
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${{ matrix.godot }}/Godot_v${{ matrix.godot }}_linux.x86_64.zip"
+          unzip -q godot.zip
+          sudo mv "Godot_v${{ matrix.godot }}_linux.x86_64" /usr/local/bin/godot
+          godot --version
+
+      - name: Import project (pass 1 warm cache)
+        run: godot --headless --path . --import || true
+
+      - name: Import project (pass 2 parse check)
+        run: godot --headless --path . --import 2>&1 | tee import.log
+
+      - name: Run headless smoke test
+        run: godot --headless --path . --fixed-fps 60 res://tools/smoke_test.tscn 2>&1 | tee smoke.log
+
+      - name: Check import and smoke logs
+        run: bash tools/ci_check_logs.sh import.log smoke.log
+
+      - name: Upload logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-${{ matrix.godot }}
+          path: "*.log"

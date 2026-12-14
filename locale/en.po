@@ -1,0 +1,183 @@
+# ShadowSlash Localization Catalog
+# Generated from scripts/data/loc_data.gd by tools/sync_translations.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ShadowSlash\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+msgid "tagline"
+msgstr "「 Shadow Echo · Blood Pact · Soul Execute 」"
+
+msgid "start_run"
+msgstr "Enter Abyss · Start"
+
+msgid "soul_altar"
+msgstr "Soul Altar · Meta"
+
+msgid "settings"
+msgstr "Settings · Audio/Keys"
+
+msgid "codex"
+msgstr "Dark Codex"
+
+msgid "skin_prefix"
+msgstr "Skin: "
+
+msgid "heat_prefix"
+msgstr "Heat: Lv"
+
+msgid "back_title"
+msgstr "Title / Soul Altar (R)"
+
+msgid "secret_act4"
+msgstr "Secret Act 4 · Mirror Self"
+
+msgid "true_victory"
+msgstr "★ TRUE ENDING · MIRROR SELF SEVERED! ★"
+
+msgid "act3_victory"
+msgstr "ABYSS CONQUERED · ALL 3 BOSSES SLAIN!"
+
+msgid "defeat_title"
+msgstr "SOUL EXTINGUISHED · FALLEN"
+
+msgid "lang_label"
+msgstr "Lang: EN"
+
+msgid "guide_footer"
+msgstr "F11 Fullscreen | Custom Keys & Xbox/PS Pad Ready"
+
+msgid "pause_title"
+msgstr "PAUSED"
+
+msgid "resume_btn"
+msgstr "Resume (Esc)"
+
+msgid "pause_settings"
+msgstr "Settings"
+
+msgid "pause_restart"
+msgstr "Restart Run"
+
+msgid "pause_title_btn"
+msgstr "Back to Title"
+
+msgid "settings_title"
+msgstr "SYSTEM SETTINGS"
+
+msgid "settings_close"
+msgstr "Save & Back"
+
+msgid "boss_rush_btn"
+msgstr "Boss Rush · 4+1"
+
+msgid "dojo_btn"
+msgstr "Training Dojo"
+
+msgid "mastery_btn"
+msgstr "Weapon Mastery"
+
+msgid "disp_fmt"
+msgstr "Disp: %s (F11)"
+
+msgid "vsync_lbl"
+msgstr "VSync: %s"
+
+msgid "fx_lbl"
+msgstr "Soft FX: %s"
+
+msgid "vib_lbl"
+msgstr "Rumble: %s"
+
+msgid "on_txt"
+msgstr "ON"
+
+msgid "off_txt"
+msgstr "OFF"
+
+msgid "vol_master"
+msgstr "Master"
+
+msgid "vol_bgm"
+msgstr "BGM"
+
+msgid "vol_sfx"
+msgstr "SFX"
+
+msgid "rebind_btn"
+msgstr "Keybinds / Gamepad"
+
+msgid "pause_bgm"
+msgstr "BGM: %s"
+
+msgid "guide_footer_pad"
+msgstr "D-Pad/Stick · [A] OK · [B] Back · [X] Atk · [Y] Exec · [RB] Swap"
+
+msgid "win_borderless"
+msgstr "Borderless"
+
+msgid "win_exclusive"
+msgstr "Full"
+
+msgid "win_windowed"
+msgstr "720p"
+
+msgid "build_title"
+msgstr "Run Build · %s Lv.%d"
+
+msgid "build_stats_fmt"
+msgstr "DMG %d%% | Posture %d%% | Shards %d/3 | %s %d%s"
+
+msgid "sec_affix"
+msgstr "[Endless Affixes (%d)]"
+
+msgid "sec_relic"
+msgstr "[Relics (%d)]"
+
+msgid "sec_duo"
+msgstr "[Duo Resonances (%d)]"
+
+msgid "sec_boon"
+msgstr "[Boons (%d)]"
+
+msgid "none_relic"
+msgstr "  None yet"
+
+msgid "none_duo"
+msgstr "  None yet (watch gold duo hints when picking boons)"
+
+msgid "none_boon"
+msgstr "  None yet"
+
+msgid "hud_flame_fmt"
+msgstr "Flame %d%%"
+
+msgid "hud_exec_prompt"
+msgstr "[%s] SOUL EXECUTE READY!"
+
+msgid "hud_boon_empty"
+msgstr "Boons: None"
+
+msgid "hud_weapon_fmt"
+msgstr "[%s] Weapon: %s%s"
+
+msgid "hud_combo_fmt"
+msgstr "%d HIT!"
+
+msgid "end_rank_fmt"
+msgstr "Run Rank: %s"
+
+msgid "end_receipt_btn"
+msgstr "📜 Charred Receipt"
+
+msgid "rebind_title"
+msgstr "Keybinds (Click an action then press a new key; Gamepad shown on right)"
+
+msgid "rebind_reset_btn"
+msgstr "Reset Defaults"
+
+msgid "rebind_back_btn"
+msgstr "Back to Settings"

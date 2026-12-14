@@ -1,0 +1,182 @@
+# ShadowSlash Localization Catalog
+# Generated from scripts/data/loc_data.gd by tools/sync_translations.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ShadowSlash\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "tagline"
+msgstr ""
+
+msgid "start_run"
+msgstr ""
+
+msgid "soul_altar"
+msgstr ""
+
+msgid "settings"
+msgstr ""
+
+msgid "codex"
+msgstr ""
+
+msgid "skin_prefix"
+msgstr ""
+
+msgid "heat_prefix"
+msgstr ""
+
+msgid "back_title"
+msgstr ""
+
+msgid "secret_act4"
+msgstr ""
+
+msgid "true_victory"
+msgstr ""
+
+msgid "act3_victory"
+msgstr ""
+
+msgid "defeat_title"
+msgstr ""
+
+msgid "lang_label"
+msgstr ""
+
+msgid "guide_footer"
+msgstr ""
+
+msgid "pause_title"
+msgstr ""
+
+msgid "resume_btn"
+msgstr ""
+
+msgid "pause_settings"
+msgstr ""
+
+msgid "pause_restart"
+msgstr ""
+
+msgid "pause_title_btn"
+msgstr ""
+
+msgid "settings_title"
+msgstr ""
+
+msgid "settings_close"
+msgstr ""
+
+msgid "boss_rush_btn"
+msgstr ""
+
+msgid "dojo_btn"
+msgstr ""
+
+msgid "mastery_btn"
+msgstr ""
+
+msgid "disp_fmt"
+msgstr ""
+
+msgid "vsync_lbl"
+msgstr ""
+
+msgid "fx_lbl"
+msgstr ""
+
+msgid "vib_lbl"
+msgstr ""
+
+msgid "on_txt"
+msgstr ""
+
+msgid "off_txt"
+msgstr ""
+
+msgid "vol_master"
+msgstr ""
+
+msgid "vol_bgm"
+msgstr ""
+
+msgid "vol_sfx"
+msgstr ""
+
+msgid "rebind_btn"
+msgstr ""
+
+msgid "pause_bgm"
+msgstr ""
+
+msgid "guide_footer_pad"
+msgstr ""
+
+msgid "win_borderless"
+msgstr ""
+
+msgid "win_exclusive"
+msgstr ""
+
+msgid "win_windowed"
+msgstr ""
+
+msgid "build_title"
+msgstr ""
+
+msgid "build_stats_fmt"
+msgstr ""
+
+msgid "sec_affix"
+msgstr ""
+
+msgid "sec_relic"
+msgstr ""
+
+msgid "sec_duo"
+msgstr ""
+
+msgid "sec_boon"
+msgstr ""
+
+msgid "none_relic"
+msgstr ""
+
+msgid "none_duo"
+msgstr ""
+
+msgid "none_boon"
+msgstr ""
+
+msgid "hud_flame_fmt"
+msgstr ""
+
+msgid "hud_exec_prompt"
+msgstr ""
+
+msgid "hud_boon_empty"
+msgstr ""
+
+msgid "hud_weapon_fmt"
+msgstr ""
+
+msgid "hud_combo_fmt"
+msgstr ""
+
+msgid "end_rank_fmt"
+msgstr ""
+
+msgid "end_receipt_btn"
+msgstr ""
+
+msgid "rebind_title"
+msgstr ""
+
+msgid "rebind_reset_btn"
+msgstr ""
+
+msgid "rebind_back_btn"
+msgstr ""

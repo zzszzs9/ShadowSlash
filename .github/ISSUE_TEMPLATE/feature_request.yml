@@ -1,0 +1,22 @@
+name: 功能建议 / Feature Request
+description: 玩法改进、机制建议或工程优化想法
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 具体设想
+    validations:
+      required: true
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: 参与意愿
+      options:
+        - label: 我愿意尝试提交 PR 实现（希望先确认改动范围）

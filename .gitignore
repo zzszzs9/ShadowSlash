@@ -1,0 +1,27 @@
+# Godot 4+ specific ignores
+# 注意：不要忽略 *.import 和 *.uid —— Godot 4 要求将它们随仓库一并提交
+.godot/
+*.translation
+/android/
+
+# 私有/受限素材备份目录（严禁提交至公开仓库）
+/assets_private/
+*.private.pck
+
+# Build outputs & exports
+/build/
+*.exe
+*.pck
+*.console.exe
+*.zip
+
+# Python & OS temporary files
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.log
+.vscode/
+.idea/

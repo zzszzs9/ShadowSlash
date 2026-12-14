@@ -1,0 +1,183 @@
+# ShadowSlash Localization Catalog
+# Generated from scripts/data/loc_data.gd by tools/sync_translations.py
+msgid ""
+msgstr ""
+"Project-Id-Version: ShadowSlash\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh\n"
+
+msgid "tagline"
+msgstr "「 幽影回响 · 血契抵押 · 斩魂处决 」"
+
+msgid "start_run"
+msgstr "踏入幽暗地牢 · 开始斩魂"
+
+msgid "soul_altar"
+msgstr "灵魂祭坛 · 永久强化"
+
+msgid "settings"
+msgstr "系统设置 · 音量 / 全屏 / 改键"
+
+msgid "codex"
+msgstr "暗黑图鉴 · 成就与神兵录"
+
+msgid "skin_prefix"
+msgstr "皮肤衣橱："
+
+msgid "heat_prefix"
+msgstr "业火协议：Heat"
+
+msgid "back_title"
+msgstr "回到标题 / 灵魂祭坛强化 (R)"
+
+msgid "secret_act4"
+msgstr "踏入隐藏第四幕 · 镜渊自我战（真结局）"
+
+msgid "true_victory"
+msgstr "★ 真结局达成 · 斩断镜渊自我！★"
+
+msgid "act3_victory"
+msgstr "深渊终焉 · 三幕三 Boss 全部斩魂通关！"
+
+msgid "defeat_title"
+msgstr "魂火熄灭 · 陨落深渊"
+
+msgid "lang_label"
+msgstr "语言: 中文"
+
+msgid "guide_footer"
+msgstr "F11全屏  |  支持键鼠自定义与 Xbox/PS 手柄即插即玩"
+
+msgid "pause_title"
+msgstr "已暂停 · PAUSED"
+
+msgid "resume_btn"
+msgstr "继续战斗 (Esc)"
+
+msgid "pause_settings"
+msgstr "系统设置"
+
+msgid "pause_restart"
+msgstr "重开本局 (快速重启)"
+
+msgid "pause_title_btn"
+msgstr "返回标题界面"
+
+msgid "settings_title"
+msgstr "系统设置 · SETTINGS"
+
+msgid "settings_close"
+msgstr "保存并返回"
+
+msgid "boss_rush_btn"
+msgstr "四王连战 · Boss Rush"
+
+msgid "dojo_btn"
+msgstr "斩魂练武场 · 自由试刀"
+
+msgid "mastery_btn"
+msgstr "神兵精通 · 专精殿堂"
+
+msgid "disp_fmt"
+msgstr "显示: %s (F11)"
+
+msgid "vsync_lbl"
+msgstr "垂直同步: %s"
+
+msgid "fx_lbl"
+msgstr "柔和特效: %s"
+
+msgid "vib_lbl"
+msgstr "手柄震动: %s"
+
+msgid "on_txt"
+msgstr "开"
+
+msgid "off_txt"
+msgstr "关"
+
+msgid "vol_master"
+msgstr "主音量"
+
+msgid "vol_bgm"
+msgstr "背景音乐"
+
+msgid "vol_sfx"
+msgstr "战斗音效"
+
+msgid "rebind_btn"
+msgstr "键盘按键自定义 / 查看手柄键位"
+
+msgid "pause_bgm"
+msgstr "背景音乐：%s"
+
+msgid "guide_footer_pad"
+msgstr "十字键/摇杆导航 · [A]确认 · [B]返回 · [X]攻击 · [Y]处决 · [RB]切兵"
+
+msgid "win_borderless"
+msgstr "无边框全屏"
+
+msgid "win_exclusive"
+msgstr "独占全屏"
+
+msgid "win_windowed"
+msgstr "窗口(720p)"
+
+msgid "build_title"
+msgstr "本局构筑总览 · %s Lv.%d"
+
+msgid "build_stats_fmt"
+msgstr "总伤 %d%% | 削韧 %d%% | 残片 %d/3 | %s %d%s"
+
+msgid "sec_affix"
+msgstr "【无尽词缀 (%d)】"
+
+msgid "sec_relic"
+msgstr "【血月遗物 (%d)】"
+
+msgid "sec_duo"
+msgstr "【双生共鸣 (%d)】"
+
+msgid "sec_boon"
+msgstr "【已持魂印 (%d)】"
+
+msgid "none_relic"
+msgstr "  暂无遗物"
+
+msgid "none_duo"
+msgstr "  尚未激活（选卡时留意底部金色凑齐提示）"
+
+msgid "none_boon"
+msgstr "  暂无魂印"
+
+msgid "hud_flame_fmt"
+msgstr "魂焰 %d%%"
+
+msgid "hud_exec_prompt"
+msgstr "[%s] 可发动 斩魂处决！"
+
+msgid "hud_boon_empty"
+msgstr "魂印：无"
+
+msgid "hud_weapon_fmt"
+msgstr "[%s] 当前神兵：%s%s"
+
+msgid "hud_combo_fmt"
+msgstr "%d 连击!"
+
+msgid "end_rank_fmt"
+msgstr "本局评价：%s"
+
+msgid "end_receipt_btn"
+msgstr "📜 焦黑当票"
+
+msgid "rebind_title"
+msgstr "按键自定义（点击任意项后按下新键；右侧为手柄默认键）"
+
+msgid "rebind_reset_btn"
+msgstr "恢复默认键位"
+
+msgid "rebind_back_btn"
+msgstr "返回设置"

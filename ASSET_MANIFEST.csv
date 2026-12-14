@@ -1,0 +1,7 @@
+path,source_pack,author,license,source_url,modified,verified_on,notes
+assets/sprites/player_*.png,Fantasy Knight,aamatniekss,PENDING_CONFIRMATION,https://aamatniekss.itch.io/fantasy-knight-free-pixelart-animated-character,yes,,对应关系据 CREDITS.md；itch.io 页面未明示再分发条款，公开推仓前需确认或以灰盒占位替代
+assets/sprites/boss_*.png,Undead Executioner,Kronovi-,RESTRICTED (no redistribution),https://darkpixel-kronovi.itch.io/undead-executioner,yes,,itch.io 页面明确禁止再分发与转售；公开推仓前必须移出或使用 tools/make_placeholders.py 替代
+assets/sprites/enemy_*.png,GothicVania Collection,ansimuz,CC0-1.0,https://opengameart.org/content/gothicvania-patreons-collection,yes,,据 OpenGameArt 页面为 CC0；请勿混入 GothicVania 配乐
+assets/sprites/tile_*.png,Project original / GothicVania,ShadowSlash / ansimuz,CC0-1.0 / MIT,,yes,,场景瓦片与程序化绘制元素
+assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf,Fusion Pixel Font,TakWolf,OFL-1.1,https://github.com/TakWolf/fusion-pixel-font,no,,SIL OFL 1.1 开源像素字体
+assets/sfx/*.wav,Procedural (tools/gen_symphonic_audio.py),ShadowSlash,CC0-1.0,,n/a,,由仓库内脚本程序化合成（44.1kHz mono）

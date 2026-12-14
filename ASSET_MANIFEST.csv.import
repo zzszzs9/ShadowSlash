@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cplwr8kmukwii"
+
+[deps]
+
+files=["res://ASSET_MANIFEST.source.translation", "res://ASSET_MANIFEST.author.translation", "res://ASSET_MANIFEST.license.translation", "res://ASSET_MANIFEST.source.translation", "res://ASSET_MANIFEST.modified.translation", "res://ASSET_MANIFEST.verified.translation", "res://ASSET_MANIFEST.notes.translation"]
+
+source_file="res://ASSET_MANIFEST.csv"
+dest_files=["res://ASSET_MANIFEST.source.translation", "res://ASSET_MANIFEST.author.translation", "res://ASSET_MANIFEST.license.translation", "res://ASSET_MANIFEST.source.translation", "res://ASSET_MANIFEST.modified.translation", "res://ASSET_MANIFEST.verified.translation", "res://ASSET_MANIFEST.notes.translation"]
+
+[params]
+
+compress=true
+delimiter=0
