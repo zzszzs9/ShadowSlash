@@ -27,18 +27,22 @@ const ACHIEVEMENTS := [
 	{"id": "seven_blades", "name": "七兵宗师", "name_en": "Seven-Blade Master", "desc": "将第七神兵「噬渊战斧」精通升至 Lv.3，或持斧击败任意 Boss", "desc_en": "Reach Mastery Lv.3 on Abyss Cleaver, or slay any Boss with it", "category": "构筑", "category_en": "Build"},
 	{"id": "compound_liquidator", "name": "复利清算者", "name_en": "Compound Liquidator", "desc": "在 Lv.2 复利血契激活状态下成功清偿血债", "desc_en": "Repay Blood Debt while Compound Pact Lv.2 is active", "category": "血契", "category_en": "Pact"},
 	{"id": "triple_crescendo", "name": "三连斩渊", "name_en": "Triple Crescendo", "desc": "在实战中触发一次「三连斩渊 · 镜渊刹那」三连拼刀终结", "desc_en": "Trigger a Triple Clash finisher in combat", "category": "战斗", "category_en": "Combat"},
-	{"id": "blind_chronos", "name": "盲目时徒", "name_en": "Blind Chronos", "desc": "单局同时签订《典当视力》与《典当时间》并通关第三幕或第四幕", "desc_en": "Sign both Pawn Sight & Pawn Time and clear Act 3 or Act 4", "category": "血契", "category_en": "Pact"}
+	{"id": "blind_chronos", "name": "盲目时徒", "name_en": "Blind Chronos", "desc": "单局同时签订《典当视力》与《典当时间》并通关第三幕或第四幕", "desc_en": "Sign both Pawn Sight & Pawn Time and clear Act 3 or Act 4", "category": "血契", "category_en": "Pact"},
+	{"id": "silent_bell", "name": "寂静霜铃", "name_en": "Silent Frost Bell", "desc": "在圣诞特别版中单局完成 8 次雪橇铃弹反或拼刀", "desc_en": "Land 8 sleigh-bell parries or melee clashes in a single Christmas run", "category": "圣夜", "category_en": "Xmas"},
+	{"id": "naughty_list", "name": "顽皮名单之首", "name_en": "Top of Naughty List", "desc": "开启【顽皮清单】业火协议并击败任意圣诞 Boss", "desc_en": "Defeat any Christmas Boss with the Naughty List Heat Pact active", "category": "圣夜", "category_en": "Xmas"},
+	{"id": "crimson_eve", "name": "猩红平安夜", "name_en": "Crimson Silent Eve", "desc": "开启【平安夜神秘礼盒】并完成一次圣诞通关", "desc_en": "Open a Silent Night Mystery Gift and clear a Christmas run", "category": "圣夜", "category_en": "Xmas"},
+	{"id": "zero_thaw", "name": "永冻不化", "name_en": "Zero Thaw", "desc": "开启【严冬寒夜】业火协议通关第三幕或极夜雪橇连战", "desc_en": "Clear Act 3 or Sleigh Boss Rush with Bitter Winter Heat Pact active", "category": "圣夜", "category_en": "Xmas"}
 ]
 
 const LORE_ENTRIES := [
-	"【七神兵录】断魂大剑（虚血反击）/ 猩红双刃（连击魂焰）/ 死神镰刀（大范围续航）/ 缚影钩镰（拖拽追空）/ 劫灰铳刃（虚血核爆）/ 镇魂骑枪（破甲穿刺）/ 噬渊战斧（裂地斧震）。",
-	"【四幕强敌】骸骨领主 → 血月死灵大祭司 → 虚空审判者 → 隐藏真结局「镜渊自我」。所有 Boss 均拥有魂韧条，破韧即可发动阶段斩魂处决！",
+	"【七圣夜神兵】胡桃夹子重剑 / 霜晶双刃 / 糖果巨镰 / 圣诞彩带锁镰 / 礼炮铳刃 / 星光冰枪 / 冬伐霜斧（完美保留原版手感帧数据）。",
+	"【永夜降诞四王】坎卜斯霜骨王 → 寒冬胡桃夹子祭司 → 凛冬圣诞魔君 → 隐藏真结局「霜镜暗影猎手」。全员保留精准拼刀窗与破韧处决！",
 	"【典当狂徒 v40.2】七神兵 Lv.4 终极觉醒 × 15 对金色双生共鸣 × 复利血契 Lv.2 × 三连斩渊拼刀 × 残像剪影线 × 五契约当铺与焦黑当票 × 14 遗物 × 12 词缀 × 26 成就。"
 ]
 
 const LORE_ENTRIES_EN := [
-	"[Seven Weapons] Greatsword (Rally Counter) / Twinblades (Combo Flame) / Scythe (Wide Sustain) / Kusarigama (Pull & Air) / Gunblade (Rally Nuke) / Lance (Armor Pierce) / Abyss Cleaver (Quake Slam).",
-	"[Four-Act Bosses] Bone Lord -> Blood Necromancer -> Void Arbiter -> Secret True Ending: Mirror Self. Break any Boss posture bar to unleash a phase Soul Execute!",
+	"[Seven Silent Night Weapons] Nutcracker Greatsword / Frost Twinblades / Candy Scythe / Ribbon Kusarigama / Cracker Gunblade / Starlight Lance / Winter Cleaver (identical frame data).",
+	"[Silent Night Bosses] Krampus Bone King -> Nutcracker Cantor -> Winter Krampus Lord -> Secret True Ending: Frost Mirror Hunter. Full clash windows & posture executes preserved!",
 	"[Pawn Addict v40.2] 7 Lv.4 Awakened Weapons x 15 Gold Duo Resonances x Compound Pact Lv.2 x Triple Clash Finisher x Echo Silhouettes x 5 Pawn Contracts x 14 Relics x 12 Affixes x 26 Achievements."
 ]
 

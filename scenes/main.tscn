@@ -1,12 +1,12 @@
-[gd_scene load_steps=11 format=3 uid="uid://cfjcs0wiuo42v"]
+[gd_scene load_steps=11 format=3 uid="uid://c0pvf4u1fneor"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
-[ext_resource type="Texture2D" uid="uid://fq6a6og8su63" path="res://assets/sprites/bg_dungeon.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://cs5k445a7a0hy" path="res://assets/sprites/bg_dungeon.png" id="2_bg"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="3_player"]
-[ext_resource type="Texture2D" uid="uid://biwq6le1njk3g" path="res://assets/sprites/player_idle.png" id="4_player_tex"]
+[ext_resource type="Texture2D" uid="uid://cbxd5c7k6p85o" path="res://assets/sprites/player_idle.png" id="4_player_tex"]
 [ext_resource type="Script" path="res://scripts/camera_shake.gd" id="5_cam"]
 [ext_resource type="Script" path="res://scripts/enemy_dummy.gd" id="6_dummy"]
-[ext_resource type="Texture2D" uid="uid://n8nymheaqptf" path="res://assets/sprites/dummy.png" id="7_dummy_tex"]
+[ext_resource type="Texture2D" uid="uid://ddtdpnx8461dc" path="res://assets/sprites/dummy.png" id="7_dummy_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(720, 32)

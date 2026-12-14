@@ -5,9 +5,10 @@ signal bindings_changed
 signal input_device_changed(is_gamepad: bool)
 signal skin_changed(skin_id: String)
 
-const SETTINGS_PATH := "user://shadow_slash_settings.cfg"
-const SETTINGS_TMP := "user://shadow_slash_settings.cfg.tmp"
-const SETTINGS_BAK := "user://shadow_slash_settings.cfg.bak"
+const SETTINGS_PATH := "user://shadow_slash_settings_xmas.cfg"
+const SETTINGS_TMP := "user://shadow_slash_settings_xmas.cfg.tmp"
+const SETTINGS_BAK := "user://shadow_slash_settings_xmas.cfg.bak"
+const XMAS_BRANCH_ACTIVE := true
 const SETTINGS_VERSION := 2
 
 const HEAT_PACTS := [
@@ -58,6 +59,22 @@ const HEAT_PACTS := [
 		"heat": 2,
 		"desc": "Boss 韧性上限 +25%，但每次【破韧吞噬】伤害升至 28% 并额外掉落 +15 灵魂。",
 		"desc_en": "Boss Posture +25%, but Posture Devour deals 28% HP and +15 Souls."
+	},
+	{
+		"id": "naughty_list",
+		"name": "顽皮清单",
+		"name_en": "Naughty List",
+		"heat": 2,
+		"desc": "非 Boss 房开战 10 秒必响【坎卜斯霜钟】（8秒高伤互博），清房额外赏金 +40 灵魂。",
+		"desc_en": "Krampus Bell rings 10s into non-Boss fights (8s frenzy); +40 Souls on clear."
+	},
+	{
+		"id": "bitter_winter",
+		"name": "严冬寒夜",
+		"name_en": "Bitter Winter",
+		"heat": 2,
+		"desc": "常规回血量减半，但每次弹反或斩魂处决额外回复 +8 魂焰并赏赐 +5 灵魂。",
+		"desc_en": "Standard healing halved, but every Parry or Execute grants +8 Flame & +5 Souls."
 	}
 ]
 
@@ -508,7 +525,7 @@ func load_settings() -> void:
 	else:
 		var raw_wep := _safe_str(raw_wep_var, "greatsword")
 		starting_weapon = raw_wep if WeaponData.WEAPON_ORDER.has(raw_wep) else "greatsword"
-	heat_level = clampi(_safe_int(cfg.get_value("profile", "heat_level", 0), 0), 0, 14)
+	heat_level = clampi(_safe_int(cfg.get_value("profile", "heat_level", 0), 0), 0, 18)
 	active_pacts.clear()
 	var valid_pact_ids: Dictionary = {}
 	for pdef in HEAT_PACTS:
@@ -582,7 +599,7 @@ func set_selected_skin(skin_id: String) -> void:
 	skin_changed.emit(skin_id)
 
 func set_heat_level(lvl: int) -> void:
-	heat_level = clampi(lvl, 0, 14)
+	heat_level = clampi(lvl, 0, 18)
 	save_settings()
 	settings_changed.emit()
 
@@ -637,7 +654,7 @@ func _recompute_heat_from_pacts() -> void:
 	for p in HEAT_PACTS:
 		if active_pacts.has(String(p["id"])):
 			total += int(p["heat"])
-	heat_level = clampi(total, 0, 14)
+	heat_level = clampi(total, 0, 18)
 
 func toggle_heat_pact(pact_id: String) -> bool:
 	if active_pacts.has(pact_id):

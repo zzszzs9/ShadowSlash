@@ -75,11 +75,11 @@ var _ring_unit_pts: PackedVector2Array = PackedVector2Array()
 
 const SFX_PRIORITY := {
 	"execute_boom": 3, "debt_clear": 3, "sub_thump": 3, "boss_roar": 3, "aegis_break": 3, "relic_claim": 3, "rank_up": 2,
-	"parry_clang": 2, "blood_pact": 2, "chalice_drink": 2, "crystal_pulse": 2, "void_pull": 2,
+	"parry_clang": 2, "gift_burst": 2, "blood_pact": 2, "chalice_drink": 2, "crystal_pulse": 2, "void_pull": 2,
 	"crit_impact": 1, "hit_impact": 1, "slash_axe_cleave": 1
 }
 const SFX_COOLDOWN_MS := {
-	"debt_clear": 90, "execute_boom": 70, "boss_roar": 180,
+	"debt_clear": 90, "execute_boom": 70, "gift_burst": 90, "boss_roar": 180,
 	"land_thud": 70,
 	"shield_break": 85,
 	"ui_click": 35,
@@ -94,7 +94,7 @@ const SFX_COOLDOWN_MS := {
 	"rank_up": 220,
 	"parry_clang": 45, "slash_heavy": 65, "skill_wave": 60,
 	"dash": 75, "jump": 75, "bow_shoot": 70, "blood_pact": 160,
-	"slash_light": 45, "slash_chain": 45, "slash_gunshot": 55, "slash_pierce": 45, "slash_greatsword_cleave": 55, "slash_scythe_reap": 60, "slash_axe_cleave": 55, "sub_thump": 55, "soul_pickup": 40, "crit_impact": 35, "hit_impact": 35
+	"slash_light": 45, "slash_chain": 45, "slash_gunshot": 55, "slash_pierce": 45, "slash_greatsword_cleave": 55, "slash_scythe_reap": 60, "slash_axe_cleave": 55, "slash_frost_cleave": 55, "slash_reaper_whoosh": 60, "sub_thump": 55, "soul_pickup": 40, "crit_impact": 35, "hit_impact": 35
 }
 const BGM_TRACK_DB := {
 	"bgm_dungeon": -9.5, "bgm_title": -11.0,
@@ -152,7 +152,7 @@ func _ready() -> void:
 		"execute_boom", "parry_clang", "bow_shoot", "boon_chime",
 		"boss_roar", "victory_fanfare", "blood_pact", "debt_clear",
 		"land_thud", "shield_break", "ui_click", "pawn_whisper",
-		"anvil_clang", "bell_toll", "chalice_drink", "aegis_break", "crystal_pulse", "relic_claim", "void_pull", "rank_up", "slash_chain", "slash_gunshot", "slash_pierce", "slash_greatsword_cleave", "slash_scythe_reap", "slash_axe_cleave", "sub_thump"
+		"anvil_clang", "bell_toll", "chalice_drink", "aegis_break", "crystal_pulse", "relic_claim", "void_pull", "rank_up", "slash_chain", "slash_gunshot", "slash_pierce", "slash_greatsword_cleave", "slash_scythe_reap", "slash_axe_cleave", "slash_frost_cleave", "slash_reaper_whoosh", "sub_thump", "gift_burst"
 	]
 	for n in names:
 		var path: String = "res://assets/sfx/%s.wav" % n
@@ -244,6 +244,13 @@ func _ready() -> void:
 		if bgm_enabled and p2 == _bgm_player and is_instance_valid(p2.stream):
 			p2.play()
 	)
+
+func set_screen_frost(intensity: float, color: Color = Color(0.68, 0.88, 1.0)) -> void:
+	if not is_instance_valid(screen_fx_mat):
+		return
+	var eff := 0.0 if SettingsManager.reduced_screen_fx else clampf(intensity, 0.0, 0.85)
+	screen_fx_mat.set_shader_parameter("frost_intensity", eff)
+	screen_fx_mat.set_shader_parameter("frost_color", color)
 
 func get_additive_material() -> CanvasItemMaterial:
 	return _additive_mat

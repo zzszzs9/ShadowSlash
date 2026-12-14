@@ -9,8 +9,8 @@ static func get_weapon(weapon_id: String) -> Dictionary:
 			# 重型高爆发 / 强削韧 / 虚血反击回复 +50% / 终结技霸体
 			return {
 				"id": "greatsword",
-				"name": "断魂大剑",
-				"color": Color(1.0, 0.78, 0.32),
+				"name": "胡桃夹子重剑",
+				"color": Color(0.96, 0.24, 0.32),
 				"crit_chance": 0.25,
 				"lifesteal": 0,
 				"finisher_lifesteal": 0,
@@ -32,8 +32,8 @@ static func get_weapon(weapon_id: String) -> Dictionary:
 			# 高频连击 / 魂焰发动机 / 仅终结技吸血 / 轻顿帧不卡手
 			return {
 				"id": "dual_blades",
-				"name": "猩红双刃",
-				"color": Color(0.42, 0.92, 1.0),
+				"name": "霜晶双刃",
+				"color": Color(0.56, 0.94, 1.0),
 				"crit_chance": 0.44,
 				"lifesteal": 0,
 				"finisher_lifesteal": 3,
@@ -57,8 +57,8 @@ static func get_weapon(weapon_id: String) -> Dictionary:
 			# 中远距清场 / 稳健续航副手（回调攻速并限制单挥吸血上限为 4）
 			return {
 				"id": "reaper_scythe",
-				"name": "死神镰刀",
-				"color": Color(0.84, 0.36, 1.0),
+				"name": "糖果巨镰",
+				"color": Color(1.0, 0.36, 0.48),
 				"crit_chance": 0.30,
 				"lifesteal": 3,
 				"finisher_lifesteal": 0,
@@ -78,8 +78,8 @@ static func get_weapon(weapon_id: String) -> Dictionary:
 			# 锁链飞钩 / 拖拽地形杀 / 飞索追空追击 Boss
 			return {
 				"id": "kusarigama",
-				"name": "缚影钩镰",
-				"color": Color(0.32, 0.96, 0.72),
+				"name": "圣诞彩带锁镰",
+				"color": Color(0.28, 0.88, 0.56),
 				"crit_chance": 0.34,
 				"lifesteal": 0,
 				"finisher_lifesteal": 4,
@@ -101,8 +101,8 @@ static func get_weapon(weapon_id: String) -> Dictionary:
 			# 魂焰消耗型重火力 / 终结技轰出魂焰穿甲炮并引爆虚血造成核爆真伤
 			return {
 				"id": "gunblade",
-				"name": "劫灰铳刃",
-				"color": Color(1.0, 0.56, 0.22),
+				"name": "礼炮铳刃",
+				"color": Color(1.0, 0.82, 0.32),
 				"crit_chance": 0.32,
 				"lifesteal": 0,
 				"finisher_lifesteal": 0,
@@ -124,8 +124,8 @@ static func get_weapon(weapon_id: String) -> Dictionary:
 			# 超远距穿刺骑枪 / 终结突刺无视盾卫正面格挡并造成 1.45x Boss 削韧
 			return {
 				"id": "shadow_lance",
-				"name": "镇魂骑枪",
-				"color": Color(0.66, 0.78, 1.0),
+				"name": "星光冰枪",
+				"color": Color(0.74, 0.90, 1.0),
 				"crit_chance": 0.36,
 				"lifesteal": 0,
 				"finisher_lifesteal": 0,
@@ -148,8 +148,8 @@ static func get_weapon(weapon_id: String) -> Dictionary:
 			# 超重型血怒战斧 / 1.55x 极致削韧 / 终结裂地斧震 + 霸体换血反杀
 			return {
 				"id": "abyssal_axe",
-				"name": "噬渊战斧",
-				"color": Color(1.0, 0.36, 0.26),
+				"name": "冬伐霜斧",
+				"color": Color(0.92, 0.30, 0.38),
 				"crit_chance": 0.28,
 				"lifesteal": 0,
 				"finisher_lifesteal": 5,

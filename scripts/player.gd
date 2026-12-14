@@ -175,6 +175,8 @@ const SHADOW_ECHO_SCRIPT := preload("res://scripts/shadow_echo.gd")
 const SKIN_DATA := preload("res://scripts/data/skin_data.gd")
 var _skin_trail_color: Color = Color(0.45, 0.88, 1.0, 0.80)
 const HIT_FLASH_SHADER := preload("res://shaders/hit_flash.gdshader")
+const PROP_KRAMPUS_HAT := preload("res://assets/sprites/xmas/prop_krampus_hat.png")
+var _krampus_hat: Sprite2D = null
 var _weapon_idx: int = 0
 var current_weapon: Dictionary = WeaponData.get_weapon("greatsword")
 var weapon_id: String:
@@ -183,6 +185,21 @@ var weapon_id: String:
 var _lance_crit_timer: float = 0.0
 var _resonance_timer: float = 0.0
 var _resonance_cd: float = 0.0
+var _xmas_frost_echo_cd: float = 0.0
+var _xmas_krampus_lash_cd: float = 0.0
+var _xmas_midnight_gift_cd: float = 0.0
+var _xmas_sleigh_bell_cd: float = 0.0
+var _xmas_sleigh_bell_timer: float = 0.0
+var _xmas_sleigh_bell_charged: bool = false
+var _xmas_gingerbread_execs: int = 0
+var _xmas_gingerbread_poise: float = 0.0
+var _xmas_gingerbread_crit_timer: float = 0.0
+var _xmas_nutcracker_cd: float = 0.0
+var _xmas_mistletoe_extends: int = 0
+var _xmas_gift_crit_timer: float = 0.0
+var _xmas_parry_clash_count: int = 0
+var _xmas_switch_window: float = 0.0
+var _xmas_sleigh_bonus_mult: float = 1.0
 var _tex_slash_dual: Texture2D
 var _tex_slash_scythe: Texture2D
 var _tex_slash_axe: Texture2D
@@ -226,11 +243,18 @@ func _ready() -> void:
 	_flash_mat.shader = HIT_FLASH_SHADER
 	_apply_skin(SettingsManager.selected_skin)
 	SettingsManager.skin_changed.connect(_apply_skin)
+	if not CombatEventBus.boss_posture_broken.is_connected(_on_xmas_boss_broken):
+		CombatEventBus.boss_posture_broken.connect(_on_xmas_boss_broken)
 	# Crisp 1px cool-cyan rim outline so dark knight pops clearly against gothic background
 	_flash_mat.set_shader_parameter("outline_width", 1.0)
 	_flash_mat.set_shader_parameter("outline_color", Color(0.58, 0.90, 1.0, 0.55))
 	sprite.material = _flash_mat
 	_sync_mastery_sheen()
+	_krampus_hat = Sprite2D.new()
+	_krampus_hat.texture = PROP_KRAMPUS_HAT
+	_krampus_hat.position = Vector2(1.0, -35.0)
+	_krampus_hat.z_index = 2
+	sprite.add_child(_krampus_hat)
 
 	# Subtle grounded contact shadow beneath feet
 	_shadow_node = Polygon2D.new()
@@ -324,7 +348,7 @@ func _is_iron_discipline_active() -> bool:
 	return SettingsManager.challenge_trial == "iron_discipline" and not CombatJuice.in_dojo_mode
 
 func _get_crit_mult() -> float:
-	var raw := 1.4 + int(fallback_stacks["crit"]) * 0.20 + pawn_crit_mult_bonus + (0.35 if CombatJuice.has_endless_affix("glass_covenant") else 0.0)
+	var raw := 1.4 + int(fallback_stacks["crit"]) * 0.20 + pawn_crit_mult_bonus + (0.25 if _xmas_gingerbread_crit_timer > 0.0 else 0.0) + (0.35 if CombatJuice.has_endless_affix("glass_covenant") else 0.0)
 	return raw if raw <= 2.6 else minf(3.2, 2.6 + (raw - 2.6) * 0.35)
 
 func is_blood_overdrive() -> bool:
@@ -359,7 +383,7 @@ func _get_damage_mult() -> float:
 	var active_trial := "" if CombatJuice.in_dojo_mode else SettingsManager.challenge_trial
 	var trial_mult := 0.45 if active_trial == "parry_master" else (0.55 if active_trial == "echo_puppeteer" else (0.70 if active_trial == "blade_tempest" else 1.0))
 	var chalice_mult := 1.38 if chalice_frenzy_timer > 0.0 else 1.0
-	var moon_mult := 1.35 if CombatJuice.blood_moon_frenzy_active else 1.0
+	var moon_mult := (1.35 if CombatJuice.blood_moon_frenzy_active else 1.0) * _xmas_sleigh_bonus_mult
 	var mastery_mult := WeaponMasteryData.get_damage_mult(CombatJuice.get_weapon_mastery_level(weapon_id))
 	if _debt_backfire_timer > 0.0:
 		mastery_mult *= 0.85
@@ -452,6 +476,28 @@ func _physics_process(delta: float) -> void:
 		_lance_crit_timer = maxf(0.0, _lance_crit_timer - delta)
 	if _bell_shard_cd > 0.0:
 		_bell_shard_cd = maxf(0.0, _bell_shard_cd - delta)
+	if _xmas_frost_echo_cd > 0.0:
+		_xmas_frost_echo_cd = maxf(0.0, _xmas_frost_echo_cd - delta)
+	if _xmas_krampus_lash_cd > 0.0:
+		_xmas_krampus_lash_cd = maxf(0.0, _xmas_krampus_lash_cd - delta)
+	if _xmas_midnight_gift_cd > 0.0:
+		_xmas_midnight_gift_cd = maxf(0.0, _xmas_midnight_gift_cd - delta)
+	if _xmas_sleigh_bell_cd > 0.0:
+		_xmas_sleigh_bell_cd = maxf(0.0, _xmas_sleigh_bell_cd - delta)
+	if _xmas_sleigh_bell_timer > 0.0:
+		_xmas_sleigh_bell_timer = maxf(0.0, _xmas_sleigh_bell_timer - delta)
+		if _xmas_sleigh_bell_timer <= 0.0:
+			_xmas_sleigh_bell_charged = false
+	if _xmas_gingerbread_poise > 0.0:
+		_xmas_gingerbread_poise = maxf(0.0, _xmas_gingerbread_poise - delta)
+	if _xmas_gingerbread_crit_timer > 0.0:
+		_xmas_gingerbread_crit_timer = maxf(0.0, _xmas_gingerbread_crit_timer - delta)
+	if _xmas_nutcracker_cd > 0.0:
+		_xmas_nutcracker_cd = maxf(0.0, _xmas_nutcracker_cd - delta)
+	if _xmas_gift_crit_timer > 0.0:
+		_xmas_gift_crit_timer = maxf(0.0, _xmas_gift_crit_timer - delta)
+	if _xmas_switch_window > 0.0:
+		_xmas_switch_window = maxf(0.0, _xmas_switch_window - delta)
 	if hp > 0 and _state in [ActionState.FREE, ActionState.ATTACK] and Input.is_action_just_pressed("chalice") and _chalice_cd <= 0.0:
 		_activate_blood_chalice()
 	_cached_exec_target = _find_execute_target()
@@ -686,7 +732,7 @@ func _process_movement(delta: float) -> void:
 	if dir != 0.0 and not is_atk:
 		facing = 1 if dir > 0.0 else -1
 
-	var spd := move_speed * _get_flame_speed_mult() * CombatJuice.get_style_speed_mult()
+	var spd := move_speed * _get_flame_speed_mult() * CombatJuice.get_style_speed_mult() * (1.12 if _xmas_sleigh_bell_timer > 0.0 else 1.0)
 	if is_atk:
 		if _lunge_hold_timer <= 0.0:
 			if is_on_floor():
@@ -745,6 +791,7 @@ func _process_movement(delta: float) -> void:
 		velocity.y *= 0.50
 
 func _start_dash() -> void:
+	_on_xmas_dash_or_switch(false)
 	if _echo_cd <= 0.0:
 		_spawn_shadow_echo(global_position, Color(0.45, 0.88, 1.0, 0.72))
 	var dir := Input.get_axis("move_left", "move_right")
@@ -888,9 +935,9 @@ func _start_melee_attack() -> void:
 	CombatJuice.play_sfx(sfx_name, 0.06, -4.0 if sfx_name == "slash_heavy" else -5.5, false, step_pitch)
 	var w_sig_id := String(current_weapon["id"])
 	if w_sig_id == "greatsword":
-		CombatJuice.play_sfx("slash_greatsword_cleave", 0.06, -6.5, false, step_pitch)
+		CombatJuice.play_sfx("slash_frost_cleave", 0.06, -6.5, false, step_pitch)
 	elif w_sig_id == "reaper_scythe":
-		CombatJuice.play_sfx("slash_scythe_reap", 0.06, -6.0, false, step_pitch)
+		CombatJuice.play_sfx("slash_reaper_whoosh", 0.06, -6.0, false, step_pitch)
 	elif w_sig_id == "dual_blades" or w_sig_id == "kusarigama":
 		CombatJuice.play_sfx("slash_chain", 0.08, -6.5, false, step_pitch)
 	elif w_sig_id == "gunblade":
@@ -900,7 +947,7 @@ func _start_melee_attack() -> void:
 	elif w_sig_id == "abyssal_axe":
 		CombatJuice.play_sfx("slash_axe_cleave", 0.06, -6.5, false, step_pitch)
 
-	if is_finisher and bool(current_weapon.get("finisher_poise", false)):
+	if is_finisher and (bool(current_weapon.get("finisher_poise", false)) or _xmas_gingerbread_poise > 0.0):
 		_poise_timer = maxf(_poise_timer, 0.25)
 
 	var resonance_triggered := false
@@ -1083,6 +1130,7 @@ func _deal_melee_box_damage(size: Vector2, damage: int, is_finisher_crit: bool, 
 					CombatJuice.duck_bgm(0.26)
 					CombatJuice.trigger_screen_impact(0.006, 0.25, 0.18)
 					CombatEventBus.projectile_parried.emit(self, proj)
+					_on_xmas_parry_or_clash(proj.global_position, null, effects)
 					CombatJuice.add_style_points("parry", 28.0)
 					_gain_soul_flame(CombatEventBus.get_parry_soul_gain(self))
 					if CombatEventBus.can_trigger("blade_parry_counter", self):
@@ -1109,6 +1157,10 @@ func _deal_melee_box_damage(size: Vector2, damage: int, is_finisher_crit: bool, 
 	var frenzy_crit := CombatEventBus.can_trigger("blood_frenzy", self) and rally_hp > 0.5
 	var any_crit := false
 	var last_hit_pos := global_position + Vector2(facing * 42.0, 0.0)
+	for gbox in get_tree().get_nodes_in_group("xmas_gift_boxes"):
+		if is_instance_valid(gbox) and gbox is Node2D and (gbox as Node2D).global_position.distance_to(center) <= maxf(size.x * 0.68, 52.0):
+			if gbox.has_method("trigger_by_player"):
+				gbox.trigger_by_player(float(facing))
 	var absolution_triggered := false
 	var metronome_consumed := false
 	var swing_lance_crit := (_lance_crit_timer > 0.0)
@@ -1124,7 +1176,9 @@ func _deal_melee_box_damage(size: Vector2, damage: int, is_finisher_crit: bool, 
 			var kb := Vector2(facing * kb_force, -95.0 if is_finisher_crit else -45.0)
 			var debt_tax_crit := 0.15 if (_debt_bonus_timer > 0.0 and SettingsManager.has_heat_pact("blood_tax")) else 0.0
 			var devour_crit := 0.20 if (_devour_fury_timer > 0.0 and CombatEventBus.can_trigger("devour_sovereign", self)) else 0.0
-			var watch_crit := 0.20 if _watch_crit_timer > 0.0 else 0.0
+			var target_marked_or_broken := (bool(node.get("soul_marked")) if node.get("soul_marked") != null else false) or (bool(node.get("_soul_marked")) if node.get("_soul_marked") != null else false) or (node.has_method("is_staggered") and bool(node.is_staggered())) or (node.has_method("can_execute") and bool(node.can_execute()))
+			var polaris_crit := 0.18 if (has_relic("xmas_polaris_badge") and not is_on_floor() and target_marked_or_broken) else 0.0
+			var watch_crit := (0.20 if _watch_crit_timer > 0.0 else 0.0) + (1.0 if _xmas_gift_crit_timer > 0.0 else 0.0) + polaris_crit
 			var lantern_crit := 0.0
 			if (_is_upward_slash or not is_on_floor()) and has_relic("eclipse_lantern"):
 				var is_marked := (bool(node.get("soul_marked")) if node.get("soul_marked") != null else false) or (bool(node.get("_soul_marked")) if node.get("_soul_marked") != null else false)
@@ -1139,6 +1193,14 @@ func _deal_melee_box_damage(size: Vector2, damage: int, is_finisher_crit: bool, 
 			if is_finisher_crit and (int(fallback_stacks["crit"]) > 0 or pawn_crit_mult_bonus > 0.001 or glass_crit_bonus > 0.0):
 				var extra_crit := int(fallback_stacks["crit"]) * 0.20 + pawn_crit_mult_bonus + glass_crit_bonus
 				final_dmg = int(round(float(damage) * (1.0 + extra_crit)))
+			if _xmas_sleigh_bell_charged:
+				_xmas_sleigh_bell_charged = false
+				final_dmg += 22
+				_gain_soul_flame(6.0)
+				var ef_sb := _get_effects_layer()
+				if is_instance_valid(ef_sb):
+					CombatJuice.spawn_hit_sparks(hit_center, Vector2(facing, -0.4), Color(1.0, 0.88, 0.42), 10, ef_sb)
+					CombatJuice.spawn_callout(hit_center + Vector2(-22, -30), "❄ 霜铃 +22", Color(1.0, 0.90, 0.44), ef_sb)
 			if _is_upward_slash or not is_on_floor():
 				var air_bonus := CombatEventBus.get_air_damage_mult(self) * (1.20 if _kusari_lv4_timer > 0.0 else 1.0)
 				final_dmg = int(round(float(final_dmg) * air_bonus))
@@ -1235,6 +1297,7 @@ func _deal_melee_box_damage(size: Vector2, damage: int, is_finisher_crit: bool, 
 							if is_instance_valid(other) and other.has_method("take_posture_damage"):
 								other.take_posture_damage(24.0 * CombatEventBus.get_posture_mult(self))
 				CombatEventBus.melee_clashed.emit(self, node, n2d.global_position)
+				_on_xmas_parry_or_clash(n2d.global_position, node, effects)
 				CombatJuice.add_style_points("clash", 32.0)
 				_clash_chain_count += 1
 				_clash_chain_timer = 4.5
@@ -1680,6 +1743,7 @@ func _perform_soul_execute(target: Node) -> void:
 		if is_instance_valid(effects):
 			CombatJuice.spawn_callout(target_pos + Vector2(-12, -36), "+10魂", Color(0.84, 0.56, 1.0), effects)
 	CombatEventBus.enemy_executed.emit(self, target, target_pos)
+	_on_xmas_execute(target_pos, effects)
 	_trigger_duo_immortal_eclipse(prev_pos)
 	var chain_cfg := CombatEventBus.get_chain_execute_config(self)
 	if bool(chain_cfg["enabled"]):
@@ -2039,7 +2103,7 @@ func take_damage(amount: int, knockback: Vector2) -> void:
 	if _debt_backfire_timer > 0.0:
 		dmg_scale *= 1.35
 	amount = maxi(1, int(round(float(amount) * minf(dmg_scale, 3.5))))
-	var has_poise := _poise_timer > 0.0 or _duo_immortal_buff_timer > 0.0
+	var has_poise := _poise_timer > 0.0 or _duo_immortal_buff_timer > 0.0 or _xmas_gingerbread_poise > 0.0
 	var incoming := int(round(float(amount) * 0.70)) if has_poise else amount
 	if not _is_asura_trial_active() and hp >= int(round(float(max_hp) * 0.50)):
 		incoming = mini(incoming, maxi(1, int(round(float(max_hp) * 0.65))))
@@ -2135,6 +2199,8 @@ func take_damage(amount: int, knockback: Vector2) -> void:
 	_emit_stats()
 
 func heal(amount: int) -> void:
+	if amount > 0 and SettingsManager.has_heat_pact("bitter_winter") and not CombatJuice.in_dojo_mode:
+		amount = maxi(1, int(floor(float(amount) * 0.5)))
 	hp = min(max_hp, hp + amount)
 	rally_hp = min(rally_hp, float(max_hp - hp))
 	_check_pact_completion(_get_effects_layer())
@@ -2187,6 +2253,12 @@ func _update_visuals(delta: float) -> void:
 	_update_blood_ribbon()
 	_update_weapon_spirit()
 	sprite.flip_h = facing < 0
+	if is_instance_valid(_krampus_hat):
+		_krampus_hat.flip_h = sprite.flip_h
+		var hat_tx := (-1.0 if facing < 0 else 1.0) - clampf(velocity.x * 0.008, -2.0, 2.0)
+		var hat_ty := -35.0 + clampf(velocity.y * 0.006, -2.5, 2.5) + (1.5 if _state == ActionState.DASH else 0.0)
+		_krampus_hat.position = _krampus_hat.position.lerp(Vector2(hat_tx, hat_ty), minf(1.0, delta * 18.0))
+		_krampus_hat.rotation = lerpf(_krampus_hat.rotation, clampf(-velocity.x * 0.00055, -0.14, 0.14), minf(1.0, delta * 14.0))
 	if _pact_active_timer > 0.0 and is_instance_valid(_flash_mat):
 		var p_pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.020)
 		_flash_mat.set_shader_parameter("outline_color", Color(1.0, 0.28 + 0.48 * p_pulse, 0.32, 0.92))
@@ -2351,6 +2423,8 @@ func _switch_weapon() -> void:
 		_switch_strike_cd = 0.25 if _is_blade_tempest_active() else (0.32 if CombatJuice.endless_loop >= 3 else 0.65)
 	_hit_cancel_window = 0.0
 	_weapon_idx = (_weapon_idx + 1) % WeaponData.WEAPON_ORDER.size()
+	_xmas_switch_window = 3.0
+	_on_xmas_dash_or_switch(true)
 	current_weapon = WeaponData.get_weapon(WeaponData.WEAPON_ORDER[_weapon_idx])
 	_sync_mastery_sheen()
 	_combo_step = 0
@@ -2666,6 +2740,7 @@ func _cast_compound_blood_pact() -> void:
 func _clear_blood_debt(effects: Node) -> void:
 	if _blood_debt <= 0:
 		return
+	_on_xmas_debt_cleared(effects)
 	var was_compound := (_pact_leverage >= 2)
 	_blood_debt = 0
 	_pact_leverage = 0
@@ -2851,6 +2926,8 @@ func _try_shadow_swap() -> bool:
 func _exit_tree() -> void:
 	if SettingsManager.skin_changed.is_connected(_apply_skin):
 		SettingsManager.skin_changed.disconnect(_apply_skin)
+	if CombatEventBus.boss_posture_broken.is_connected(_on_xmas_boss_broken):
+		CombatEventBus.boss_posture_broken.disconnect(_on_xmas_boss_broken)
 
 func _update_weapon_spirit() -> void:
 	if not is_instance_valid(_weapon_spirit):
@@ -2896,7 +2973,20 @@ func grant_relic(relic_id: String) -> void:
 	_emit_stats()
 
 func on_hazard_triggered_relic() -> void:
-	if not has_relic("bell_shard") or hp <= 0 or _bell_shard_cd > 0.0:
+	if hp <= 0:
+		return
+	if has_relic("xmas_nutcracker_key") and _xmas_nutcracker_cd <= 0.0 and not get_tree().get_nodes_in_group("enemies").is_empty():
+		_xmas_nutcracker_cd = 4.0
+		_skill1_cd = maxf(0.0, _skill1_cd * 0.82)
+		_skill2_cd = maxf(0.0, _skill2_cd * 0.82)
+		_dash_cd = maxf(0.0, _dash_cd * 0.82)
+		_pact_cd = maxf(0.0, _pact_cd * 0.82)
+		_air_slam_cd = maxf(0.0, _air_slam_cd * 0.82)
+		_spawn_shadow_echo(global_position, Color(0.56, 0.94, 1.0, 0.78), true)
+		var ef_nk := _get_effects_layer()
+		if is_instance_valid(ef_nk):
+			CombatJuice.spawn_callout(global_position + Vector2(-36, -42), "❄ 胡桃发条 -18%CD +残影", Color(0.96, 0.36, 0.44), ef_nk)
+	if not has_relic("bell_shard") or _bell_shard_cd > 0.0:
 		return
 	if get_tree().get_nodes_in_group("enemies").is_empty():
 		return
@@ -2991,6 +3081,17 @@ func clear_transient_combat_states() -> void:
 	_debt_blade_cd = 0.0
 	_resonance_timer = 0.0
 	_resonance_cd = 0.0
+	_xmas_frost_echo_cd = 0.0
+	_xmas_krampus_lash_cd = 0.0
+	_xmas_midnight_gift_cd = 0.0
+	_xmas_sleigh_bell_cd = 0.0
+	_xmas_sleigh_bell_timer = 0.0
+	_xmas_sleigh_bell_charged = false
+	_xmas_gingerbread_poise = 0.0
+	_xmas_gingerbread_crit_timer = 0.0
+	_xmas_nutcracker_cd = 0.0
+	_xmas_gift_crit_timer = 0.0
+	_xmas_switch_window = 0.0
 	_switch_strike_cd = 0.0
 	_echo_cd = 0.0
 	_dash_cd = 0.0
@@ -3030,3 +3131,152 @@ func reset_for_new_loop() -> void:
 	if is_instance_valid(_flash_mat):
 		_flash_mat.set_shader_parameter("outline_color", Color(0.58, 0.90, 1.0, 0.55))
 	_emit_stats()
+func _on_xmas_dash_or_switch(is_switch: bool) -> void:
+	if has_relic("xmas_sleigh_bell") and _xmas_sleigh_bell_cd <= 0.0:
+		_xmas_sleigh_bell_cd = 2.5
+		_xmas_sleigh_bell_timer = 2.0
+		_xmas_sleigh_bell_charged = true
+	if is_switch and CombatEventBus.can_trigger("xmas_frost_echo", self) and _xmas_frost_echo_cd <= 0.0:
+		_xmas_frost_echo_cd = 4.0
+		var ef := _get_effects_layer()
+		if is_instance_valid(ef):
+			CombatJuice.spawn_ring_wave(global_position, 10.0, 110.0, Color(0.56, 0.94, 1.0, 0.92), 0.28, ef, 3.6, 1.0)
+			CombatJuice.spawn_callout(global_position + Vector2(-28, -32), "❄ 霜雪回响!", Color(0.56, 0.94, 1.0), ef)
+		var f_dmg := int(round(32.0 * _get_damage_mult()))
+		for node in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(node) and (node as Node2D).global_position.distance_to(global_position) <= 110.0:
+				if node.has_method("take_damage"):
+					node.take_damage(f_dmg, Vector2(facing * 90.0, -55.0), false)
+
+func _on_xmas_parry_or_clash(pos: Vector2, target_node: Node, effects: Node) -> void:
+	_xmas_parry_clash_count += 1
+	if _xmas_parry_clash_count >= 8:
+		CombatJuice.unlock_achievement("silent_bell")
+	if SettingsManager.has_heat_pact("bitter_winter"):
+		_gain_soul_flame(8.0)
+		CombatJuice.bonus_souls += 5
+	if is_instance_valid(effects):
+		CombatJuice.spawn_hit_sparks(pos, Vector2(0, -1), Color(1.0, 0.90, 0.42), 10, effects)
+		CombatJuice.spawn_hit_sparks(pos, Vector2(facing, -0.5), Color(0.56, 0.94, 1.0), 8, effects)
+	if CombatEventBus.can_trigger("xmas_krampus_lash", self) and _xmas_krampus_lash_cd <= 0.0:
+		_xmas_krampus_lash_cd = 1.8
+		var lash_dmg := int(round(45.0 * _get_damage_mult()))
+		if is_instance_valid(effects):
+			CombatJuice.spawn_ring_wave(pos, 8.0, 74.0, Color(0.96, 0.24, 0.34, 0.92), 0.22, effects, 3.2, 1.0)
+			CombatJuice.spawn_callout(pos + Vector2(-28, -32), "❄ 坎卜斯鞭挞!", Color(0.96, 0.28, 0.38), effects)
+		var hit_list: Array = []
+		if is_instance_valid(target_node):
+			hit_list.append(target_node)
+		else:
+			for node in get_tree().get_nodes_in_group("enemies"):
+				if is_instance_valid(node) and (node as Node2D).global_position.distance_to(pos) <= 135.0:
+					hit_list.append(node)
+					break
+		for tgt in hit_list:
+			if is_instance_valid(tgt):
+				if tgt.has_method("take_damage"):
+					tgt.take_damage(lash_dmg, Vector2(facing * 120.0, -70.0), true)
+				if is_instance_valid(tgt) and tgt.has_method("take_posture_damage"):
+					tgt.take_posture_damage(18.0)
+				if is_instance_valid(tgt) and tgt.has_method("apply_soul_mark"):
+					tgt.apply_soul_mark()
+
+func _on_xmas_execute(pos: Vector2, effects: Node) -> void:
+	if SettingsManager.has_heat_pact("bitter_winter"):
+		_gain_soul_flame(8.0)
+		CombatJuice.bonus_souls += 5
+	if is_instance_valid(effects):
+		CombatJuice.spawn_hit_sparks(pos, Vector2(0, -1), Color(0.96, 0.22, 0.32), 12, effects)
+		CombatJuice.spawn_hit_sparks(pos, Vector2(0, -0.8), Color(1.0, 0.86, 0.34), 10, effects)
+	if CombatEventBus.can_trigger("xmas_mistletoe_pact", self) and (_pact_active_timer > 0.0 or _blood_debt > 0):
+		if _blood_debt > 0:
+			_blood_debt = maxi(0, int(round(float(_blood_debt) * 0.65)))
+			if _blood_debt <= 0:
+				_clear_blood_debt(effects)
+		if _pact_active_timer > 0.0 and _xmas_mistletoe_extends < 2:
+			_pact_active_timer += 2.0
+			_xmas_mistletoe_extends += 1
+			if is_instance_valid(effects):
+				CombatJuice.spawn_callout(pos + Vector2(-32, -38), "❄ 槲寄生血契 +2s", Color(0.32, 0.90, 0.58), effects)
+	if CombatEventBus.can_trigger("xmas_midnight_gift", self):
+		trigger_xmas_midnight_gift(pos)
+	if has_relic("xmas_frost_gingerbread"):
+		_xmas_gingerbread_execs += 1
+		if _xmas_gingerbread_execs >= 4:
+			_xmas_gingerbread_execs = 0
+			if _is_asura_trial_active():
+				soul_aegis_charges = mini(2, soul_aegis_charges + 1)
+				_xmas_gingerbread_crit_timer = 4.0
+				if is_instance_valid(effects):
+					CombatJuice.spawn_callout(global_position + Vector2(-34, -34), "❄ 冰霜姜饼 +1魂珠 +25%暴伤", Color(0.92, 0.68, 0.38), effects)
+				_emit_stats()
+			else:
+				heal(12)
+				rally_hp = minf(float(max_hp - hp), rally_hp + 12.0)
+				_xmas_gingerbread_poise = 4.0
+				if is_instance_valid(effects):
+					CombatJuice.spawn_callout(global_position + Vector2(-32, -34), "❄ 冰霜姜饼 +12血 4s霸体", Color(0.92, 0.68, 0.38), effects)
+
+func _on_xmas_boss_broken(_boss: Node, pos: Vector2) -> void:
+	if not has_relic("xmas_frost_gingerbread") or hp <= 0:
+		return
+	var ef := _get_effects_layer()
+	if _is_asura_trial_active():
+		soul_aegis_charges = mini(2, soul_aegis_charges + 1)
+		_xmas_gingerbread_crit_timer = 4.0
+		if is_instance_valid(ef):
+			CombatJuice.spawn_callout(pos + Vector2(-36, -38), "❄ 冰霜姜饼 +1魂珠 +25%暴伤", Color(0.92, 0.68, 0.38), ef)
+	else:
+		heal(12)
+		rally_hp = minf(float(max_hp - hp), rally_hp + 12.0)
+		_xmas_gingerbread_poise = 4.0
+		if is_instance_valid(ef):
+			CombatJuice.spawn_callout(pos + Vector2(-36, -38), "❄ 冰霜姜饼 +12血 4s霸体", Color(0.92, 0.68, 0.38), ef)
+	_emit_stats()
+
+func _on_xmas_debt_cleared(effects: Node) -> void:
+	_xmas_mistletoe_extends = 0
+	if not CombatEventBus.can_trigger("xmas_mistletoe_pact", self):
+		return
+	var nova_dmg := int(round(42.0 * _get_damage_mult()))
+	if is_instance_valid(effects):
+		CombatJuice.spawn_ring_wave(global_position, 10.0, 130.0, Color(0.30, 0.90, 0.56, 0.92), 0.30, effects, 4.0, 1.0)
+		CombatJuice.spawn_callout(global_position + Vector2(-34, -36), "❄ 槲寄生霜血爆裂!", Color(0.32, 0.92, 0.58), effects)
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(node) and (node as Node2D).global_position.distance_to(global_position) <= 130.0:
+			if node.has_method("take_damage"):
+				node.take_damage(nova_dmg, Vector2(facing * 120.0, -80.0), true)
+
+func trigger_xmas_midnight_gift(pos: Vector2) -> void:
+	if _xmas_midnight_gift_cd > 0.0:
+		return
+	_xmas_midnight_gift_cd = 3.5
+	var ef := _get_effects_layer()
+	CombatJuice.play_sfx("gift_burst", 0.06, -1.5)
+	var g_dmg := int(round(65.0 * _get_damage_mult()))
+	if is_instance_valid(ef):
+		CombatJuice.spawn_ring_wave(pos, 10.0, 118.0, Color(1.0, 0.84, 0.32, 0.95), 0.30, ef, 4.4, 1.0)
+		CombatJuice.spawn_hit_sparks(pos, Vector2(0, -1), Color(0.96, 0.24, 0.34), 16, ef)
+		CombatJuice.spawn_hit_sparks(pos, Vector2(0, -1), Color(1.0, 0.88, 0.38), 12, ef)
+	for node in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(node) and (node as Node2D).global_position.distance_to(pos) <= 118.0:
+			var px := 1.0 if (node as Node2D).global_position.x >= pos.x else -1.0
+			if node.has_method("take_damage"):
+				node.take_damage(g_dmg, Vector2(px * 150.0, -110.0), true)
+			if is_instance_valid(node) and node.has_method("take_posture_damage"):
+				node.take_posture_damage(24.0 * CombatEventBus.get_posture_mult(self))
+	var roll := RunRng.combat().randi() % 3
+	var gift_txt := ""
+	if roll == 0:
+		_gain_soul_flame(20.0)
+		gift_txt = "★ 午夜血礼! +20魂焰"
+	elif roll == 1:
+		_skill1_cd = maxf(0.0, _skill1_cd * 0.80)
+		_skill2_cd = maxf(0.0, _skill2_cd * 0.80)
+		_dash_cd = maxf(0.0, _dash_cd * 0.80)
+		gift_txt = "★ 午夜血礼! -20%冷却"
+	else:
+		_xmas_gift_crit_timer = 3.0
+		gift_txt = "★ 午夜血礼! 3s必暴"
+	if is_instance_valid(ef):
+		CombatJuice.spawn_callout(pos + Vector2(-36, -34), gift_txt, Color(1.0, 0.88, 0.36), ef)

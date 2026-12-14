@@ -9,10 +9,10 @@ msgstr ""
 "Language: en\n"
 
 msgid "tagline"
-msgstr "「 Shadow Echo · Blood Pact · Soul Execute 」"
+msgstr "「 Silent Blood Night · Frost Echo · Crimson Gift 」"
 
 msgid "start_run"
-msgstr "Enter Abyss · Start"
+msgstr "Enter Frost Dungeon · Start"
 
 msgid "soul_altar"
 msgstr "Soul Altar · Meta"
@@ -33,16 +33,16 @@ msgid "back_title"
 msgstr "Title / Soul Altar (R)"
 
 msgid "secret_act4"
-msgstr "Secret Act 4 · Mirror Self"
+msgstr "Secret Act 4 · Frost Mirror"
 
 msgid "true_victory"
-msgstr "★ TRUE ENDING · MIRROR SELF SEVERED! ★"
+msgstr "★ SILENT NIGHT TRUE END · DAWN RESTORED! ★"
 
 msgid "act3_victory"
-msgstr "ABYSS CONQUERED · ALL 3 BOSSES SLAIN!"
+msgstr "❄ SILENT NIGHT CONQUERED · KRAMPUS SLAIN!"
 
 msgid "defeat_title"
-msgstr "SOUL EXTINGUISHED · FALLEN"
+msgstr "FROST CLAIMED · NAUGHTY LIST"
 
 msgid "lang_label"
 msgstr "Lang: EN"
@@ -72,7 +72,7 @@ msgid "settings_close"
 msgstr "Save & Back"
 
 msgid "boss_rush_btn"
-msgstr "Boss Rush · 4+1"
+msgstr "❄ Sleigh Boss Rush · 4+1"
 
 msgid "dojo_btn"
 msgstr "Training Dojo"

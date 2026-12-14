@@ -4,6 +4,7 @@ extends RefCounted
 
 const MODAL_UI := preload("res://scripts/ui/modal_controller.gd")
 const LOC := preload("res://scripts/data/loc_data.gd")
+const PROP_SNOW_FLAKE := preload("res://assets/sprites/xmas/prop_snow_flake.png")
 const SKIN_DATA := preload("res://scripts/data/skin_data.gd")
 const CODEX_DATA := preload("res://scripts/data/codex_data.gd")
 
@@ -51,6 +52,26 @@ static func show_title_screen(m: Node, version_tag: String) -> void:
 	dim.color = Color(0.03, 0.02, 0.07, 0.56)
 	modal.add_child(dim)
 	MODAL_UI.create_gothic_panel(modal, Rect2(84, 24, 472, 314), Color(0.92, 0.74, 0.34))
+	for snow_cfg in [{"name": "TitleSnowFar", "amt": 24, "spd": 26.0, "scl": 0.7, "a": 0.45}, {"name": "TitleSnowNear", "amt": 18, "spd": 52.0, "scl": 1.2, "a": 0.78}]:
+		var ts := CPUParticles2D.new()
+		ts.name = String(snow_cfg["name"])
+		ts.texture = PROP_SNOW_FLAKE
+		ts.position = Vector2(320, -10)
+		ts.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		ts.emission_rect_extents = Vector2(340, 8)
+		ts.direction = Vector2(-0.22, 1.0)
+		ts.spread = 15.0
+		ts.gravity = Vector2(-4.0, 18.0)
+		ts.initial_velocity_min = float(snow_cfg["spd"]) * 0.7
+		ts.initial_velocity_max = float(snow_cfg["spd"])
+		ts.lifetime = 8.0
+		ts.preprocess = 3.5
+		ts.amount = maxi(6, int(snow_cfg["amt"]) / (3 if SettingsManager.reduced_screen_fx else 1))
+		ts.scale_amount_min = float(snow_cfg["scl"])
+		ts.scale_amount_max = float(snow_cfg["scl"]) * 1.25
+		ts.color = Color(0.90, 0.96, 1.0, float(snow_cfg["a"]))
+		ts.process_mode = Node.PROCESS_MODE_ALWAYS
+		modal.add_child(ts)
 
 	var sub := Label.new()
 	sub.text = version_tag
@@ -63,7 +84,7 @@ static func show_title_screen(m: Node, version_tag: String) -> void:
 	modal.add_child(sub)
 
 	var title := Label.new()
-	title.text = "暗 影 斩 魂 · SHADOW SLASH"
+	title.text = "❄ 暗 影 斩 魂 · 永夜降诞祭 ❄"
 	title.position = Vector2(84, 48)
 	title.size = Vector2(472, 34)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -300,6 +321,7 @@ static func open_settings_modal(m: Node, return_to: String, focus_lang: bool = f
 		fx_btn.text = LOC.tf("fx_lbl", [LOC.t("on_txt") if SettingsManager.reduced_screen_fx else LOC.t("off_txt")])
 		if is_instance_valid(m._blood_rain_particles):
 			m._blood_rain_particles.modulate.a = 0.45 if SettingsManager.reduced_screen_fx else 1.0
+		m._apply_festive_accessibility()
 		if is_instance_valid(m._active_boss):
 			var b_spr: Sprite2D = m._active_boss.get("_sprite") as Sprite2D
 			if is_instance_valid(b_spr) and b_spr.material is ShaderMaterial:

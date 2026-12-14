@@ -4,6 +4,7 @@ extends RefCounted
 
 const MODAL_UI := preload("res://scripts/ui/modal_controller.gd")
 const LOC := preload("res://scripts/data/loc_data.gd")
+const XMAS_EVENT := preload("res://scripts/data/xmas_event_data.gd")
 const CODEX_DATA := preload("res://scripts/data/codex_data.gd")
 
 static func show(m: Node, victory: bool) -> void:
@@ -16,7 +17,7 @@ static func show(m: Node, victory: bool) -> void:
 	m._cursed_trial_timer = 0.0
 	CombatJuice.mirror_gambit_active = false
 	m._clear_blood_moon_event(false)
-	for m_ref in [m._pause_modal, m._boon_modal, m._forge_modal, m._pawnshop_modal, m._relic_modal, m._settings_modal, m._rebind_modal]:
+	for m_ref in [m._pause_modal, m._boon_modal, m._forge_modal, m._pawnshop_modal, m._relic_modal, m._xmas_gift_modal, m._settings_modal, m._rebind_modal]:
 		if is_instance_valid(m_ref):
 			m_ref.visible = false
 			m_ref.queue_free()
@@ -42,6 +43,10 @@ static func show(m: Node, victory: bool) -> void:
 	var p: Player = m.player
 
 	if victory:
+		if SettingsManager.has_heat_pact("bitter_winter"):
+			CombatJuice.unlock_achievement("zero_thaw")
+		if bool(m._xmas_gift_opened_this_run):
+			CombatJuice.unlock_achievement("crimson_eve")
 		if not in_boss_rush:
 			m._unlock_act3_clear_achievements()
 		if in_secret_act4:
@@ -96,13 +101,33 @@ static func show(m: Node, victory: bool) -> void:
 	dim.color = Color(0.04, 0.02, 0.06, 0.82)
 	modal.add_child(dim)
 	MODAL_UI.create_gothic_panel(modal, Rect2(56, 22, 528, 316), Color(1.0, 0.84, 0.34) if victory else Color(0.92, 0.30, 0.38))
+	var stamp_bg := Panel.new()
+	stamp_bg.name = "XmasStamp"
+	stamp_bg.position = Vector2(462, 58)
+	stamp_bg.size = Vector2(106, 24)
+	stamp_bg.rotation = -0.10 if victory else 0.08
+	var stamp_sb := StyleBoxFlat.new()
+	stamp_sb.bg_color = Color(0.14, 0.34, 0.22, 0.92) if victory else Color(0.46, 0.10, 0.16, 0.92)
+	stamp_sb.border_color = Color(1.0, 0.86, 0.38, 0.95) if victory else Color(0.76, 0.90, 1.0, 0.90)
+	stamp_sb.set_border_width_all(1)
+	stamp_sb.set_corner_radius_all(2)
+	stamp_bg.add_theme_stylebox_override("panel", stamp_sb)
+	modal.add_child(stamp_bg)
+	var stamp_lbl := Label.new()
+	stamp_lbl.text = "★ NICE · 好孩子" if victory else "❄ NAUGHTY · 顽劣"
+	stamp_lbl.size = Vector2(106, 22)
+	stamp_lbl.position = Vector2(0, 2)
+	stamp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stamp_lbl.add_theme_font_size_override("font_size", 9)
+	stamp_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.62) if victory else Color(0.88, 0.95, 1.0))
+	stamp_bg.add_child(stamp_lbl)
 
 	var rooms_arr: Array = m.ROOMS
 	var br_idx: int = int(m._boss_rush_idx)
 	var cur_room: int = int(m._current_room)
 	var death_room_name: String = String(ChapterData.BOSS_RUSH_ROOMS[clampi(br_idx, 0, ChapterData.BOSS_RUSH_ROOMS.size() - 1)]["name"]) if in_boss_rush else (String(ChapterData.SECRET_ACT4_ROOM["name"]) if in_secret_act4 else String(rooms_arr[clampi(cur_room, 0, rooms_arr.size() - 1)]["name"]))
 	var title := Label.new()
-	title.text = ("✦ 血月审讯庭制霸 · Boss Rush 通关！" if in_boss_rush else (LOC.t("true_victory") if in_secret_act4 else LOC.t("act3_victory"))) if victory else ("%s — %s" % [LOC.t("defeat_title"), death_room_name])
+	title.text = (XMAS_EVENT.BOSS_RUSH_TITLE + " · 通关！" if in_boss_rush else (LOC.t("true_victory") if in_secret_act4 else LOC.t("act3_victory"))) if victory else ("%s — %s" % [LOC.t("defeat_title"), death_room_name])
 	title.position = Vector2(68, 36)
 	title.size = Vector2(504, 24)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

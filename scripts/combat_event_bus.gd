@@ -38,6 +38,10 @@ const HOOK_TO_BOON := {
 	"inferno_alchemy": "duo_inferno_alchemy",
 	"crimson_web": "duo_crimson_web",
 	"absolution_cleave": "duo_absolution_cleave",
+	"xmas_frost_echo": "xmas_frost_echo",
+	"xmas_krampus_lash": "xmas_krampus_lash",
+	"xmas_mistletoe_pact": "xmas_mistletoe_pact",
+	"xmas_midnight_gift": "duo_xmas_midnight_gift",
 	"immortal_eclipse": "duo_immortal_eclipse",
 	"abyss_overflow": "duo_abyss_overflow",
 	"phantom_razor": "duo_phantom_razor",
@@ -89,11 +93,13 @@ func count_duo_boons(player_node: Node = null) -> int:
 			cnt += 1
 	return cnt
 
-func on_hazard_triggered(pos: Vector2, effects: Node) -> void:
+func on_hazard_triggered(pos: Vector2, effects: Node, from_gift: bool = false) -> void:
 	CombatJuice.add_style_points("hazard", 24.0)
 	var p := get_tree().get_first_node_in_group("player")
 	if is_instance_valid(p) and p.has_method("on_hazard_triggered_relic"):
 		p.on_hazard_triggered_relic()
+	if not from_gift and is_instance_valid(p) and has_boon("duo_xmas_midnight_gift", p) and p.has_method("trigger_xmas_midnight_gift"):
+		p.trigger_xmas_midnight_gift(pos)
 	if not is_instance_valid(p) or not has_boon("hazard_alchemist", p):
 		return
 	var dmg_mult := float(p._get_damage_mult()) if p.has_method("_get_damage_mult") else 1.0
@@ -121,6 +127,8 @@ func get_sword_wave_posture_shred(damage: int, player_node: Node = null) -> floa
 	var p := player_node if is_instance_valid(player_node) else get_tree().get_first_node_in_group("player")
 	var coeff := 0.28 if has_boon("duo_crimson_judgement", p) else 0.14
 	if is_instance_valid(p) and p.has_method("has_relic") and bool(p.has_relic("eclipse_lantern")):
+		coeff += 0.06
+	if is_instance_valid(p) and p.has_method("has_relic") and bool(p.has_relic("xmas_polaris_badge")):
 		coeff += 0.06
 	return float(damage) * coeff
 

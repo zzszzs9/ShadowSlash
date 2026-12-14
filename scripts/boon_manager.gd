@@ -162,6 +162,27 @@ const BOONS := [
 		"tag": "血债 × 清算",
 		"desc": "【血债清算爆发】范围扩大 +45% 且伤害翻倍；处于【血债狂涌】时翻滚冷却缩短 35%。",
 		"color": Color(1.0, 0.28, 0.44)
+	},
+	{
+		"id": "xmas_frost_echo",
+		"name": "霜雪回响",
+		"tag": "圣夜 × 切刃残影",
+		"desc": "切换武器时立即迸发 110px 霜雪涟漪，对范围内敌人造成 32 伤害（4 秒冷却）。",
+		"color": Color(0.56, 0.94, 1.0)
+	},
+	{
+		"id": "xmas_krampus_lash",
+		"name": "坎卜斯鞭挞",
+		"tag": "圣夜 × 弹反破韧",
+		"desc": "弹反或近战拼刀成功时，抽出暗红棘鞭造成 45 伤害 + 18 固定削韧，并施加魂印（1.8 秒冷却）。",
+		"color": Color(0.96, 0.24, 0.34)
+	},
+	{
+		"id": "xmas_mistletoe_pact",
+		"name": "槲寄生血契",
+		"tag": "圣夜 × 血债清算",
+		"desc": "血契或血债期间完成斩魂处决，立即清偿 35% 血债并延长血契 +2 秒（最多 2 次）；清偿血债时引爆 130px 42 霜血爆裂。",
+		"color": Color(0.28, 0.86, 0.56)
 	}
 ]
 
@@ -301,6 +322,15 @@ const DUO_BOONS := [
 		"is_duo": true,
 		"desc": "黑闪处决链每多连锁 1 名敌人全技能冷却 -1.0 秒并赋下次攻击必暴；触发三连斩渊时停时自动瞬斩周围 220px 内 1 名非 Boss 敌人。",
 		"color": Color(1.0, 0.84, 0.28)
+	},
+	{
+		"id": "duo_xmas_midnight_gift",
+		"name": "★ 午夜血礼",
+		"tag": "双生共鸣 · 霜雪×连环",
+		"requires": ["xmas_frost_echo", "chain_execute"],
+		"is_duo": true,
+		"desc": "斩魂处决或触发场景机关时，在原地投下【午夜礼盒炸弹】（65 伤害 + 24 削韧），并随机赐予 +20 魂焰 / -20% 冷却 / 3 秒必暴（3.5 秒冷却）。",
+		"color": Color(1.0, 0.86, 0.34)
 	}
 ]
 
@@ -359,7 +389,8 @@ const ARCHETYPES := {
 	"weapon_resonance": ["switch"], "switch_overdrive": ["switch", "echo"], "sky_reaper": ["switch"],
 	"crescent_combo": ["wave"], "blade_parry": ["wave"],
 	"hazard_alchemist": ["hazard"],
-	"chain_execute": ["exec"], "blood_harvest": ["exec"], "undying_soul": ["defense"]
+	"chain_execute": ["exec"], "blood_harvest": ["exec"], "undying_soul": ["defense"],
+	"xmas_frost_echo": ["switch", "echo"], "xmas_krampus_lash": ["clash"], "xmas_mistletoe_pact": ["blood", "exec"]
 }
 
 static func _weighted_pop(candidates: Array, weights: Array) -> Dictionary:
@@ -416,6 +447,9 @@ const BOON_RARITY := {
 	"abyssal_surge": "epic",
 	"blood_chalice_boost": "rare",
 	"mirror_counter": "epic",
+	"xmas_frost_echo": "rare",
+	"xmas_krampus_lash": "rare",
+	"xmas_mistletoe_pact": "epic"
 }
 
 static func get_boon_tags(boon_id: String) -> Array:

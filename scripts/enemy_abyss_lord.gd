@@ -128,7 +128,10 @@ func take_damage(amount: int, knockback: Vector2, is_crit: bool = false, bypass_
 		if is_instance_valid(effects):
 			CombatJuice.spawn_ring_wave(global_position, 14.0, 160.0, Color(1.0, 0.32, 0.52, 0.98), 0.40, effects, 5.0, 1.0)
 			CombatJuice.trigger_shockwave(global_position, 0.042, 0.40)
-		CombatEventBus.boss_phase2_entered.emit(str(narr["title"]), str(narr["phase2"]), Color(1.0, 0.78, 0.28))
+		CombatEventBus.boss_phase2_entered.emit(str(narr["title"]), str(narr["phase2"]), Color(0.42, 0.96, 0.82))
+		var ef_a2 := get_tree().get_first_node_in_group("effects_layer")
+		if is_instance_valid(ef_a2):
+			CombatJuice.spawn_ring_wave(global_position, 16.0, 175.0, Color(0.36, 0.92, 0.86, 0.92), 0.38, ef_a2, 4.6, 1.0)
 		if is_instance_valid(_flash_mat):
 			_set_shader_cached("outline_color", Color(1.0, 0.30, 0.48, 0.92))
 
@@ -453,6 +456,9 @@ func _choose_next_move(player: Node2D) -> void:
 				_spawn_judgement_pillar(float(x_val), effects)
 
 func _fire_void_orb_spread(player: Node2D) -> void:
+	var ef_a := get_tree().get_first_node_in_group("effects_layer")
+	if is_instance_valid(ef_a):
+		CombatJuice.spawn_ring_wave(global_position, 8.0, 68.0, Color(0.32, 0.92, 0.78, 0.85), 0.24, ef_a, 2.8, 1.0)
 	var effects := get_tree().get_first_node_in_group("effects_layer")
 	if not is_instance_valid(effects):
 		effects = get_parent()

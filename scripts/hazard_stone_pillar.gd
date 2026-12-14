@@ -13,6 +13,8 @@ var _crack_line: Line2D
 var _shaft: Polygon2D
 
 func _ready() -> void:
+	var _xmas_haz_tint := Color(0.76, 0.92, 1.0)
+	modulate = _xmas_haz_tint
 	add_to_group("damageable")
 	z_index = 3
 

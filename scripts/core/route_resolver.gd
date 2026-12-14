@@ -98,16 +98,16 @@ static func build_portal_specs(
 		specs.append({
 			"x": px_left,
 			"route": "soul_forge",
-			"title": "【橙门】残魂铁匠铺",
-			"sub": "重铸武器词缀或熔铸双神魂印",
+			"title": "【橙门】北极铁匠铺",
+			"sub": "重铸圣诞神兵词缀或熔铸双神魂印",
 			"tint": Color(1.0, 0.62, 0.22),
 		})
 	elif current_room in [2, 6, 10] and not pawnshop_heist_used:
 		specs.append({
 			"x": px_left,
 			"route": "pawnshop",
-			"title": "【紫门】血契当铺",
-			"sub": "典当血量/灵魂换取恶魔神契",
+			"title": "【紫门】好坏孩子当铺",
+			"sub": "典当体温/灵魂换取圣诞魔君神契",
 			"tint": Color(0.82, 0.36, 1.0),
 		})
 	elif not next_is_boss and current_room in [4, 8]:
@@ -130,9 +130,9 @@ static func build_portal_specs(
 
 static func resolve_portal_next_name(p_route: String, in_boss_rush: bool, in_secret_act4: bool, current_room: int, rooms: Array) -> String:
 	if p_route == "soul_forge":
-		return " → 残魂铁匠铺"
+		return " → 北极铁匠铺"
 	if p_route == "pawnshop":
-		return " → 血契当铺"
+		return " → 好坏孩子当铺"
 	if p_route == "secret_act4_rift":
 		return " → " + String(ChapterData.SECRET_ACT4_ROOM.get("name", "隐藏第四幕"))
 	if p_route in ["forge_talk", "pawnshop_talk", "finish_act3"]:

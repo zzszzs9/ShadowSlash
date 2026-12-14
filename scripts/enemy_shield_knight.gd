@@ -69,6 +69,8 @@ func _ready() -> void:
 		_set_shader_cached("outline_width", 1.0)
 		_set_shader_cached("outline_color", Color(0.95, 0.72, 0.25, 0.85))
 	_sprite.material = _flash_mat
+	var _xmas_mob_tint := Color(0.98, 0.88, 0.84)
+	_sprite.modulate = _xmas_mob_tint
 	add_child(_sprite)
 
 	_mark_sprite = Sprite2D.new()

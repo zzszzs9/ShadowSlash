@@ -7,17 +7,20 @@ const CRUMBLING_PLAT_SCRIPT := preload("res://scripts/crumbling_platform.gd")
 const BLOOD_BOUNTY_SCRIPT := preload("res://scripts/blood_bounty_mark.gd")
 const MIRROR_WATER_SHADER := preload("res://shaders/mirror_water.gdshader")
 
-const BG_DUNGEON := preload("res://assets/sprites/bg_dungeon.png")
-const BG_BLOODMOON := preload("res://assets/sprites/bg_bloodmoon.png")
-const BG_ABYSS := preload("res://assets/sprites/bg_abyss.png")
-const PARALLAX_DUNGEON := preload("res://assets/sprites/parallax_dungeon_mid.png")
-const PARALLAX_BLOOD := preload("res://assets/sprites/parallax_blood_mid.png")
-const PARALLAX_ABYSS := preload("res://assets/sprites/parallax_abyss_mid.png")
+const BG_DUNGEON := preload("res://assets/sprites/xmas/bg_dungeon_xmas.png")
+const BG_BLOODMOON := preload("res://assets/sprites/xmas/bg_bloodmoon_xmas.png")
+const BG_ABYSS := preload("res://assets/sprites/xmas/bg_abyss_xmas.png")
+const PARALLAX_DUNGEON := preload("res://assets/sprites/xmas/parallax_dungeon_mid_xmas.png")
+const PARALLAX_BLOOD := preload("res://assets/sprites/xmas/parallax_blood_mid_xmas.png")
+const PARALLAX_ABYSS := preload("res://assets/sprites/xmas/parallax_abyss_mid_xmas.png")
 
-const PROP_TORCH := preload("res://assets/sprites/prop_torch_sconce.png")
+const PROP_TORCH := preload("res://assets/sprites/xmas/prop_candycane_torch.png")
 const PROP_BANNER := preload("res://assets/sprites/prop_gothic_banner.png")
 const PROP_RUBBLE := preload("res://assets/sprites/prop_rubble_decal.png")
-const PROP_FG_PILLAR := preload("res://assets/sprites/prop_fg_pillar.png")
+const PROP_FG_PILLAR := preload("res://assets/sprites/xmas/prop_fg_pillar_xmas.png")
+const PROP_BONE_TREE := preload("res://assets/sprites/xmas/prop_bone_tree.png")
+const PROP_GARLAND_0 := preload("res://assets/sprites/xmas/prop_blood_garland_0.png")
+const GIFT_BOX_SCRIPT := preload("res://scripts/hazard_gift_box.gd")
 const PROP_PAWN_CURTAIN := preload("res://assets/sprites/prop_pawn_curtain.png")
 const PROP_PAWN_SCALE := preload("res://assets/sprites/prop_pawn_scale.png")
 
@@ -99,6 +102,7 @@ static func populate_room_decor(m: Node, is_scrolling: bool, is_pawnshop: bool =
 	for ch in decor.get_children():
 		ch.queue_free()
 	m._decor_banners.clear()
+	m._decor_garlands.clear()
 
 	var act_num: int = int(m._active_room_act)
 	var layout_id: String = String(m._current_layout_id)
@@ -125,12 +129,48 @@ static func populate_room_decor(m: Node, is_scrolling: bool, is_pawnshop: bool =
 	var banner_xs: Array[float] = [154.0, 486.0]
 	if is_scrolling:
 		banner_xs.append_array([820.0, 1040.0])
+	var garland_xs: Array[float] = [160.0, 320.0, 480.0]
+	if is_scrolling:
+		garland_xs.append_array([720.0, 960.0, 1140.0])
+	for gx in garland_xs:
+		var gl := Sprite2D.new()
+		gl.texture = PROP_GARLAND_0
+		gl.position = Vector2(gx, 46.0)
+		decor.add_child(gl)
+		m._decor_garlands.append(gl)
+	var tree_xs: Array[float] = [54.0, 586.0]
+	if is_scrolling:
+		tree_xs.append(1210.0)
+	for trx in tree_xs:
+		var bt := Sprite2D.new()
+		bt.texture = PROP_BONE_TREE
+		bt.position = Vector2(trx, 294.0)
+		bt.modulate = Color(0.88, 0.92, 0.98, 0.85)
+		decor.add_child(bt)
 	for bx in banner_xs:
 		var bn := Sprite2D.new()
 		bn.texture = PROP_BANNER
 		bn.position = Vector2(bx, 118.0)
 		decor.add_child(bn)
 		m._decor_banners.append(bn)
+
+	var is_boss_room: bool = bool(m._active_room_is_boss)
+	var in_forge: bool = bool(m._in_forge_room)
+	var in_dojo: bool = bool(m._in_dojo_mode)
+	var room_geo: Node2D = m._room_geometry as Node2D
+	if not is_pawnshop and not is_boss_room and not in_forge and not in_dojo and is_instance_valid(room_geo):
+		var gb_xs: Array[float] = [320.0]
+		if is_scrolling:
+			gb_xs.append(880.0)
+		for gbx in gb_xs:
+			var gb: Node2D = GIFT_BOX_SCRIPT.new()
+			gb.position = Vector2(gbx, 322.0)
+			room_geo.add_child(gb)
+		m._xmas_naughty_bell_timer = 10.0 if SettingsManager.has_heat_pact("naughty_list") else -1.0
+		m._xmas_naughty_frenzy_timer = 0.0
+		m._xmas_naughty_warned = false
+	else:
+		m._xmas_naughty_bell_timer = -1.0
 
 	if not is_pawnshop:
 		var rubble_xs: Array[float] = [128.0, 276.0, 468.0, 560.0]
@@ -296,7 +336,7 @@ static func start_room(m: Node, idx: int) -> void:
 		dummy.visible = (idx == 0)
 		if idx == 0 and dummy.has_method("reset_onboarding"):
 			dummy.reset_onboarding()
-			MODAL_UI.show_narrative_subtitle(hud_node, "残魂低语", "「灰烬圣殿的门扉已启——先以活木桩试刃，再赴血月深渊。」", Color(0.96, 0.82, 0.42), 2.6)
+			MODAL_UI.show_narrative_subtitle(hud_node, "圣夜低语", "「永夜霜庭的门扉已启——先以雪木桩试刃，再赴血雪圣殿。」", Color(0.62, 0.94, 1.0), 2.6)
 		if idx == 0 and not dummy.is_in_group("damageable"):
 			dummy.add_to_group("damageable")
 		elif idx != 0 and dummy.is_in_group("damageable"):
@@ -398,7 +438,7 @@ static func start_room(m: Node, idx: int) -> void:
 		spawn_enemy(m, "wraith", 430.0, 224.0, true)
 		spawn_enemy(m, "wraith", 530.0, 240.0, true)
 		CombatJuice.play_sfx("boss_roar", 0.05, -3.0)
-		MODAL_UI.show_narrative_subtitle(hud_node, "黑渊双讨债人", "「胆敢赊黑渊的账？双影讨债人降临！（清房额外 +45 灵魂）」", Color(1.0, 0.30, 0.42), 2.8)
+		MODAL_UI.show_narrative_subtitle(hud_node, "坎卜斯双讨债人", "「胆敢赊顽皮清单的账？双影讨债人降临！（清房额外 +45 灵魂）」", Color(1.0, 0.30, 0.42), 2.8)
 	if endless_loop >= 3:
 		CombatJuice.mirror_walls_active = true
 		if layout_id != "mirror_hall":

@@ -1,9 +1,9 @@
 class_name SaveManager
 extends RefCounted
 
-const SAVE_PATH := "user://shadow_slash_save.cfg"
-const SAVE_TMP := "user://shadow_slash_save.cfg.tmp"
-const SAVE_BAK := "user://shadow_slash_save.cfg.bak"
+const SAVE_PATH := "user://shadow_slash_save_xmas.cfg"
+const SAVE_TMP := "user://shadow_slash_save_xmas.cfg.tmp"
+const SAVE_BAK := "user://shadow_slash_save_xmas.cfg.bak"
 const SAVE_VERSION := 1
 
 static func safe_int(v: Variant, def: int) -> int:

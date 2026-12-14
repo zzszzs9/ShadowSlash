@@ -7,6 +7,8 @@ var _effects_ref: Node = null
 var _player_ref: CharacterBody2D = null
 
 func _ready() -> void:
+	var _xmas_haz_tint := Color(0.72, 0.92, 1.0)
+	modulate = _xmas_haz_tint
 	z_index = 2
 	var half_w := spike_width * 0.5
 	# Dark iron base strip

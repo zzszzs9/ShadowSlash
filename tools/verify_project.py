@@ -182,6 +182,25 @@ def main() -> int:
             errors.append(f"Missing BGM wav: assets/sfx/{b}.wav")
 
     all_uniforms = set()
+    # (h2) Christmas branch save & export isolation gate
+    pg_txt = open(os.path.join(ROOT, "project.godot"), encoding="utf-8").read()
+    if "ShadowSlash_Christmas" in pg_txt or "圣诞" in pg_txt:
+        if 'config/use_custom_user_dir=true' not in pg_txt or 'config/custom_user_dir_name="ShadowSlash_Christmas"' not in pg_txt:
+            errors.append("Christmas branch missing custom_user_dir isolation in project.godot")
+        for rel in gd_files:
+            lines_u = open(os.path.join(ROOT, rel), encoding="utf-8").readlines()
+            for idx_u, lu in enumerate(lines_u, 1):
+                if lu.strip().startswith("#"):
+                    continue
+                for m_u in re.finditer(r'"user://([^"]+)"', lu):
+                    if "_xmas" not in m_u.group(1):
+                        errors.append(f"Non-isolated user:// path in {rel}:{idx_u}: user://{m_u.group(1)}")
+        ep_path = os.path.join(ROOT, "export_presets.cfg")
+        if os.path.exists(ep_path):
+            ep_txt = open(ep_path, encoding="utf-8").read()
+            if "Christmas" not in ep_txt:
+                errors.append("export_presets.cfg export_path/product_name missing Christmas identifier")
+
     for sf in sorted(os.listdir(os.path.join(ROOT, "shaders"))):
         if sf.endswith(".gdshader"):
             st = open(os.path.join(ROOT, "shaders", sf), encoding="utf-8").read()
@@ -304,7 +323,7 @@ def main() -> int:
         ("project.godot", r'config/name="[^"]*(v\d+\.\d+\.\d+)'),
         ("scripts/main.gd", r'DARK FANTASY ACTION ROGUELITE · (v\d+\.\d+\.\d+)'),
         ("scripts/ui/modals/meta_modals.gd", r'【暗影斩魂 (v\d+\.\d+\.\d+)'),
-        ("export_presets.cfg", r'ShadowSlash_(v\d+\.\d+\.\d+)_Win64\.exe'),
+        ("export_presets.cfg", r'ShadowSlash_(?:Christmas_)?(v\d+\.\d+\.\d+)_Win64\.exe'),
         ("README.md", r'ShadowSlash (v\d+\.\d+\.\d+)'),
         ("CREDITS.md", r'ShadowSlash (v\d+\.\d+\.\d+)'),
     ]

@@ -9,10 +9,10 @@ msgstr ""
 "Language: zh\n"
 
 msgid "tagline"
-msgstr "「 幽影回响 · 血契抵押 · 斩魂处决 」"
+msgstr "「 永夜降诞祭 · 霜雪回响 · 血礼斩魂 」"
 
 msgid "start_run"
-msgstr "踏入幽暗地牢 · 开始斩魂"
+msgstr "踏入永夜雪牢 · 开启降诞祭"
 
 msgid "soul_altar"
 msgstr "灵魂祭坛 · 永久强化"
@@ -33,16 +33,16 @@ msgid "back_title"
 msgstr "回到标题 / 灵魂祭坛强化 (R)"
 
 msgid "secret_act4"
-msgstr "踏入隐藏第四幕 · 镜渊自我战（真结局）"
+msgstr "踏入隐藏第四幕 · 霜镜暗影猎手（圣夜真结局）"
 
 msgid "true_victory"
-msgstr "★ 真结局达成 · 斩断镜渊自我！★"
+msgstr "★ 圣夜真结局 · 斩碎霜镜迎来晨光！★"
 
 msgid "act3_victory"
-msgstr "深渊终焉 · 三幕三 Boss 全部斩魂通关！"
+msgstr "❄ 永夜降诞制霸 · 凛冬魔君已伏诛！"
 
 msgid "defeat_title"
-msgstr "魂火熄灭 · 陨落深渊"
+msgstr "霜火熄灭 · 留名顽皮清单"
 
 msgid "lang_label"
 msgstr "语言: 中文"
@@ -72,7 +72,7 @@ msgid "settings_close"
 msgstr "保存并返回"
 
 msgid "boss_rush_btn"
-msgstr "四王连战 · Boss Rush"
+msgstr "❄ 极夜雪橇连战 · Boss Rush"
 
 msgid "dojo_btn"
 msgstr "斩魂练武场 · 自由试刀"

@@ -601,6 +601,10 @@ func _fire_mirror_waves(player: Node2D) -> void:
 	CombatJuice.play_sfx("skill_wave", 0.08, -2.0)
 
 func _fire_pact_ring() -> void:
+	var ef_m := get_tree().get_first_node_in_group("effects_layer")
+	if is_instance_valid(ef_m):
+		CombatJuice.spawn_ring_wave(global_position, 10.0, 125.0, Color(0.74, 0.94, 1.0, 0.92), 0.28, ef_m, 3.6, 1.0)
+		CombatJuice.spawn_hit_sparks(global_position, Vector2(0, -1), Color(1.0, 0.86, 0.36), 12, ef_m)
 	var count := 6
 	for i in range(count):
 		var ang := TAU * float(i) / float(count)

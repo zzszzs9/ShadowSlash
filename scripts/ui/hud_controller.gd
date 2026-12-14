@@ -4,6 +4,7 @@ extends RefCounted
 
 const BOON_MANAGER := preload("res://scripts/boon_manager.gd")
 const LOC := preload("res://scripts/data/loc_data.gd")
+const MODAL_UI := preload("res://scripts/ui/modal_controller.gd")
 
 static func build_hud(m: Node) -> void:
 	var hud_node: CanvasLayer = m.hud
@@ -75,6 +76,7 @@ static func build_hud(m: Node) -> void:
 	flame_bg.position = Vector2(12, 32)
 	flame_bg.size = Vector2(184, 10)
 	root.add_child(flame_bg)
+	MODAL_UI.style_hud_bar_frame(flame_bg, Color(0.56, 0.92, 1.0))
 
 	var flame_fill := ColorRect.new()
 	flame_fill.position = Vector2(16, 35)
@@ -687,7 +689,7 @@ static func on_boss_phase2_entered(m: Node, boss_title: String, quote: String, a
 	banner.add_child(strip)
 
 	var t_lbl := Label.new()
-	t_lbl.text = "【 %s · 二阶段觉醒 】" % boss_title
+	t_lbl.text = "❄ 【 %s · 极夜二阶段觉醒 】 ❄" % boss_title
 	t_lbl.position = Vector2(0, 89)
 	t_lbl.size = Vector2(640, 16)
 	t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

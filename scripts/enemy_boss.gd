@@ -371,7 +371,11 @@ func take_damage(amount: int, knockback: Vector2, is_crit: bool = false, bypass_
 		CombatJuice.play_sfx("boss_roar", 0.04, -1.0, true, -1.0, true)
 		CombatJuice.shake(7.5, Vector2.UP)
 		CombatJuice.trigger_shockwave(global_position, 0.038, 0.36)
-		CombatEventBus.boss_phase2_entered.emit(str(narr["title"]), str(narr["phase2"]), Color(0.96, 0.34, 0.96))
+		CombatEventBus.boss_phase2_entered.emit(str(narr["title"]), str(narr["phase2"]), Color(0.56, 0.92, 1.0))
+		var ef_x := get_tree().get_first_node_in_group("effects_layer")
+		if is_instance_valid(ef_x):
+			CombatJuice.spawn_ring_wave(global_position, 14.0, 150.0, Color(0.56, 0.94, 1.0, 0.92), 0.35, ef_x, 4.5, 1.0)
+			CombatJuice.spawn_hit_sparks(global_position, Vector2(0, -1), Color(1.0, 0.86, 0.36), 14, ef_x)
 		if _stagger_timer <= 0.0:
 			_state = State.STUNNED
 			_state_timer = 1.15

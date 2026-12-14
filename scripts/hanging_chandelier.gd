@@ -15,6 +15,8 @@ var _light: PointLight2D
 var _telegraph_line: Line2D
 
 func _ready() -> void:
+	var _xmas_haz_tint := Color(1.0, 0.90, 0.56)
+	modulate = _xmas_haz_tint
 	add_to_group("damageable")
 	z_index = 4
 

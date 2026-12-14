@@ -1,7 +1,7 @@
 class_name SkinData
 extends RefCounted
 
-const SKIN_ORDER := ["shadow_knight", "bloodmoon_ronin", "abyss_assassin", "pale_executioner", "eclipse_sovereign", "void_seraph"]
+const SKIN_ORDER := ["shadow_knight", "bloodmoon_ronin", "abyss_assassin", "pale_executioner", "eclipse_sovereign", "void_seraph", "krampus_reaper", "frost_eve"]
 
 const SKINS := {
 	"shadow_knight": {
@@ -57,6 +57,24 @@ const SKINS := {
 		"primary": Color(0.76, 0.88, 0.96),
 		"accent": Color(0.38, 0.96, 1.0),
 		"trail": Color(0.46, 0.98, 1.0, 0.86)
+	},
+	"krampus_reaper": {
+		"id": "krampus_reaper",
+		"name": "坎卜斯死神",
+		"subtitle": "猩红圣诞大衣 · 霜金铃焰",
+		"enabled": true,
+		"primary": Color(0.68, 0.14, 0.22),
+		"accent": Color(1.0, 0.84, 0.36),
+		"trail": Color(0.98, 0.28, 0.36, 0.86)
+	},
+	"frost_eve": {
+		"id": "frost_eve",
+		"name": "霜夜圣女",
+		"subtitle": "冰晶斗篷 · 极光星辉",
+		"enabled": true,
+		"primary": Color(0.54, 0.84, 0.98),
+		"accent": Color(0.76, 0.98, 1.0),
+		"trail": Color(0.52, 0.94, 1.0, 0.88)
 	}
 }
 

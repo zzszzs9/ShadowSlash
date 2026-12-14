@@ -44,9 +44,10 @@ func _ready() -> void:
 	_ring.default_color = Color(tint_color.r, tint_color.g, tint_color.b, 0.72)
 	_ring.material = add_mat
 	var pts := PackedVector2Array()
-	for i in range(16):
-		var a := float(i) / 16.0 * TAU
-		pts.append(Vector2(cos(a) * 14.0, 14.0 + sin(a) * 4.5))
+	for i in range(12):
+		var a := float(i) / 12.0 * TAU
+		var r := 16.0 if (i % 2 == 0) else 8.0
+		pts.append(Vector2(cos(a) * r, 14.0 + sin(a) * (r * 0.35)))
 	_ring.points = pts
 	add_child(_ring)
 
@@ -104,7 +105,7 @@ func _physics_process(delta: float) -> void:
 						CombatJuice.play_sfx("parry_clang", 0.08, -2.0)
 					if is_instance_valid(ef):
 						CombatJuice.spawn_ring_wave(global_position, 6.0, 38.0, Color(1.0, 0.88, 0.36, 0.92), 0.22, ef, 2.6, 1.0)
-						CombatJuice.spawn_callout(global_position + Vector2(-24, -26), "替身弹反! +12魂焰", Color(1.0, 0.90, 0.38), ef)
+						CombatJuice.spawn_callout(global_position + Vector2(-24, -26), "❄ 雪橇替身弹反! +12魂焰", Color(1.0, 0.90, 0.38), ef)
 					if is_instance_valid(owner_player) and owner_player.has_method("_gain_soul_flame"):
 						owner_player._gain_soul_flame(12.0)
 					break

@@ -101,6 +101,34 @@ const RELICS := [
 		"tag": "机关",
 		"color": Color(0.78, 0.62, 1.0),
 		"desc": "战斗中每 8.0s 自动在最近敌人头顶召落幽魂古钟（68 范围伤 + 34 破韧，并触发机关联动）"
+	},
+	{
+		"id": "xmas_sleigh_bell",
+		"name": "雪橇铜铃",
+		"tag": "圣夜 × 疾行",
+		"color": Color(1.0, 0.86, 0.36),
+		"desc": "翻滚或切刀后 2s 内移速 +12%，下次命中额外附带 +22 霜铃伤害并回复 +6 魂焰（2.5s 冷却）。"
+	},
+	{
+		"id": "xmas_frost_gingerbread",
+		"name": "冰霜姜饼",
+		"tag": "圣夜 × 韧性",
+		"color": Color(0.92, 0.62, 0.36),
+		"desc": "每完成 4 次处决或 1 次 Boss 破韧，回复 +12 实血/+12 虚血并获得 4s 霸体（一血修罗改为 Boss 破韧获 +1 魂珠与 4s 暴伤 +25%）。"
+	},
+	{
+		"id": "xmas_polaris_badge",
+		"name": "北极星徽章",
+		"tag": "圣夜 × 星芒",
+		"color": Color(0.56, 0.94, 1.0),
+		"desc": "空中攻击命中【魂印/破防】目标时暴击率 +18%，且剑气削韧系数额外 +0.06。"
+	},
+	{
+		"id": "xmas_nutcracker_key",
+		"name": "胡桃夹子发条",
+		"tag": "圣夜 × 机关",
+		"color": Color(0.96, 0.30, 0.40),
+		"desc": "触发任何场景机关（含圣诞礼盒）时，立即缩减当前技能冷却 18% 并召唤 1 名幽影残像（4s 冷却）。"
 	}
 ]
 
@@ -120,6 +148,20 @@ static func pick_three(owned: Dictionary, trial_id: String = "") -> Array[Dictio
 			pool.append(r)
 	RunRng.shuffle_array(RunRng.loot(), pool)
 	var out: Array[Dictionary] = []
-	for i in range(mini(3, pool.size())):
-		out.append(pool[i])
+	var xmas_picked := 0
+	for r in pool:
+		if out.size() >= 3:
+			break
+		var is_x := String(r["id"]).begins_with("xmas_")
+		if is_x and xmas_picked >= 1:
+			continue
+		if is_x:
+			xmas_picked += 1
+		out.append(r)
+	if out.size() < 3:
+		for r in pool:
+			if out.size() >= 3:
+				break
+			if not out.has(r):
+				out.append(r)
 	return out

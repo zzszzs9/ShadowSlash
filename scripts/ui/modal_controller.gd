@@ -9,34 +9,63 @@ static func create_gothic_panel(parent: Node, rect: Rect2, accent: Color = Color
 	panel.position = rect.position
 	panel.size = rect.size
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.055, 0.038, 0.085, 0.94)
-	sb.border_color = Color(accent.r, accent.g, accent.b, 0.85)
+	sb.bg_color = Color(0.045, 0.055, 0.095, 0.95)
+	sb.border_color = Color(accent.r, accent.g, accent.b, 0.88)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(3)
-	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.65)
+	sb.shadow_color = Color(0.0, 0.02, 0.06, 0.70)
 	sb.shadow_size = 6
 	sb.shadow_offset = Vector2(0, 3)
 	panel.add_theme_stylebox_override("panel", sb)
 	parent.add_child(panel)
 
+	# Christmas Gothic: 2px snow cap along top border
+	var snow_cap := ColorRect.new()
+	snow_cap.position = Vector2(2, 0)
+	snow_cap.size = Vector2(maxf(8.0, rect.size.x - 4.0), 2)
+	snow_cap.color = Color(0.86, 0.94, 1.0, 0.82)
+	snow_cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(snow_cap)
+
+	# Frost-gold inner hairline
 	var top_trim := ColorRect.new()
 	top_trim.position = Vector2(4, 3)
-	top_trim.size = Vector2(maxf(8.0, rect.size.x - 8.0), 2)
-	top_trim.color = Color(accent.r, accent.g, accent.b, 0.55)
+	top_trim.size = Vector2(maxf(8.0, rect.size.x - 8.0), 1)
+	top_trim.color = Color(accent.r, accent.g, accent.b, 0.62)
 	top_trim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(top_trim)
 
-	# Four corner gothic rivets
+	# Pixel icicles along top edge
+	var ix := 14.0
+	var icicle_idx := 0
+	while ix < rect.size.x - 16.0:
+		var ih := 3.0 if (icicle_idx % 3 == 0) else (2.0 if (icicle_idx % 2 == 0) else 4.0)
+		var ic := ColorRect.new()
+		ic.position = Vector2(ix, 2)
+		ic.size = Vector2(2, ih)
+		ic.color = Color(0.78, 0.90, 0.98, 0.62)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(ic)
+		ix += 22.0 + float((icicle_idx * 7) % 13)
+		icicle_idx += 1
+
+	# Four corner holly-berry + evergreen gothic rivets
 	for cp in [
 		Vector2(5, 5),
 		Vector2(rect.size.x - 8, 5),
 		Vector2(5, rect.size.y - 8),
 		Vector2(rect.size.x - 8, rect.size.y - 8),
 	]:
+		var leaf := ColorRect.new()
+		leaf.position = cp + Vector2(-1, 1)
+		leaf.size = Vector2(5, 2)
+		leaf.color = Color(0.14, 0.42, 0.28, 0.85)
+		leaf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.add_child(leaf)
 		var rivet := ColorRect.new()
 		rivet.position = cp
 		rivet.size = Vector2(3, 3)
-		rivet.color = Color(accent.r, accent.g, accent.b, 0.78)
+		rivet.color = Color(0.84, 0.16, 0.24, 0.90)
 		rivet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		panel.add_child(rivet)
 
@@ -44,19 +73,19 @@ static func create_gothic_panel(parent: Node, rect: Rect2, accent: Color = Color
 
 static func style_gothic_button(btn: Button, accent: Color = Color(0.88, 0.72, 0.34), play_click: bool = true) -> void:
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.10, 0.075, 0.15, 0.92)
-	normal.border_color = Color(accent.r * 0.72, accent.g * 0.72, accent.b * 0.72, 0.82)
+	normal.bg_color = Color(0.075, 0.105, 0.155, 0.93)
+	normal.border_color = Color(accent.r * 0.76, accent.g * 0.78, accent.b * 0.82, 0.85)
 	normal.set_border_width_all(1)
 	normal.set_corner_radius_all(2)
 
 	var hover := StyleBoxFlat.new()
-	hover.bg_color = Color(0.17, 0.12, 0.24, 0.96)
+	hover.bg_color = Color(0.135, 0.195, 0.275, 0.96)
 	hover.border_color = Color(accent.r, accent.g, accent.b, 1.0)
 	hover.set_border_width_all(2)
 	hover.set_corner_radius_all(2)
 
 	var pressed := StyleBoxFlat.new()
-	pressed.bg_color = Color(0.24, 0.16, 0.30, 0.98)
+	pressed.bg_color = Color(0.25, 0.13, 0.20, 0.98)
 	pressed.border_color = Color(1.0, 0.92, 0.62, 1.0)
 	pressed.set_border_width_all(2)
 	pressed.set_corner_radius_all(2)
@@ -165,7 +194,7 @@ static func show_narrative_subtitle(hud: CanvasLayer, speaker: String, text: Str
 	root.add_child(bar)
 
 	var spk := Label.new()
-	spk.text = "✦ %s" % speaker
+	spk.text = "❄ %s" % speaker
 	spk.position = Vector2(12, 4)
 	spk.size = Vector2(464, 14)
 	spk.add_theme_font_size_override("font_size", 9)
@@ -305,3 +334,29 @@ static func show_room_banner(hud: CanvasLayer, title: String, subtitle: String =
 	tw.tween_interval(maxf(0.6, duration))
 	tw.tween_property(root, "modulate:a", 0.0, 0.35)
 	tw.tween_callback(root.queue_free)
+
+
+static func style_hud_bar_frame(ctrl: Control, accent: Color = Color(0.76, 0.90, 1.0)) -> void:
+	if not is_instance_valid(ctrl):
+		return
+	var existing := ctrl.get_node_or_null("XmasBarFrame")
+	if is_instance_valid(existing):
+		existing.queue_free()
+	var frame := Control.new()
+	frame.name = "XmasBarFrame"
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.size = ctrl.size
+	ctrl.add_child(frame)
+	var cap := ColorRect.new()
+	cap.position = Vector2(0, -1)
+	cap.size = Vector2(maxf(4.0, ctrl.size.x), 1)
+	cap.color = Color(accent.r, accent.g, accent.b, 0.72)
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(cap)
+	for px in [0.0, maxf(0.0, ctrl.size.x - 2.0)]:
+		var dot := ColorRect.new()
+		dot.position = Vector2(px, -1)
+		dot.size = Vector2(2, 2)
+		dot.color = Color(0.88, 0.20, 0.28, 0.90)
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.add_child(dot)

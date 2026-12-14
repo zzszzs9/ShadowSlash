@@ -4,8 +4,8 @@ extends Node2D
 # Local JSON Ghost Run (user://ghost_best.json)
 # Records player trajectory every 0.12s during standard runs and replays translucent gold ghost
 # along with live split delta against personal best time.
-const GHOST_SAVE_PATH := "user://ghost_best.json"
-const GHOST_SAVE_BAK := "user://ghost_best.json.bak"
+const GHOST_SAVE_PATH := "user://ghost_best_xmas.json"
+const GHOST_SAVE_BAK := "user://ghost_best_xmas.json.bak"
 const SAMPLE_INTERVAL := 0.12
 const MAX_RECORDED_FRAMES := 4500
 const GHOST_TEX := preload("res://assets/sprites/player_idle.png")

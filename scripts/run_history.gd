@@ -3,9 +3,9 @@ extends RefCounted
 
 # Grand Hall of Legends (Loop 8 v20.0):
 # Atomic JSON storage of Top 10 career runs in user://run_history.json
-const HISTORY_PATH := "user://run_history.json"
-const HISTORY_TMP := "user://run_history.json.tmp"
-const HISTORY_BAK := "user://run_history.json.bak"
+const HISTORY_PATH := "user://run_history_xmas.json"
+const HISTORY_TMP := "user://run_history_xmas.json.tmp"
+const HISTORY_BAK := "user://run_history_xmas.json.bak"
 const MAX_ENTRIES := 10
 
 static func _safe_int(v: Variant, def: int) -> int:

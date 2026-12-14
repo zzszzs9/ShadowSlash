@@ -14,16 +14,16 @@ const SHADOW_HOUND_SCRIPT := preload("res://scripts/enemy_shadow_hound.gd")
 const BLOOD_CANTOR_SCRIPT := preload("res://scripts/enemy_blood_cantor.gd")
 const CODEX_DATA := preload("res://scripts/data/codex_data.gd")
 const LOC := preload("res://scripts/data/loc_data.gd")
-const BG_DUNGEON := preload("res://assets/sprites/bg_dungeon.png")
-const BG_BLOODMOON := preload("res://assets/sprites/bg_bloodmoon.png")
-const BG_ABYSS := preload("res://assets/sprites/bg_abyss.png")
-const PARALLAX_DUNGEON := preload("res://assets/sprites/parallax_dungeon_mid.png")
-const PARALLAX_BLOOD := preload("res://assets/sprites/parallax_blood_mid.png")
-const PARALLAX_ABYSS := preload("res://assets/sprites/parallax_abyss_mid.png")
+const BG_DUNGEON := preload("res://assets/sprites/xmas/bg_dungeon_xmas.png")
+const BG_BLOODMOON := preload("res://assets/sprites/xmas/bg_bloodmoon_xmas.png")
+const BG_ABYSS := preload("res://assets/sprites/xmas/bg_abyss_xmas.png")
+const PARALLAX_DUNGEON := preload("res://assets/sprites/xmas/parallax_dungeon_mid_xmas.png")
+const PARALLAX_BLOOD := preload("res://assets/sprites/xmas/parallax_blood_mid_xmas.png")
+const PARALLAX_ABYSS := preload("res://assets/sprites/xmas/parallax_abyss_mid_xmas.png")
 const SKIN_DATA := preload("res://scripts/data/skin_data.gd")
 const BOON_MANAGER := preload("res://scripts/boon_manager.gd")
-const TILE_STONE := preload("res://assets/sprites/tile_stone.png")
-const TILE_PLAT := preload("res://assets/sprites/tile_platform.png")
+const TILE_STONE := preload("res://assets/sprites/xmas/tile_stone_xmas.png")
+const TILE_PLAT := preload("res://assets/sprites/xmas/tile_platform_xmas.png")
 const PORTAL_TEX := preload("res://assets/sprites/portal_gate.png")
 const CRUMBLING_PLAT_SCRIPT := preload("res://scripts/crumbling_platform.gd")
 const SPIKES_SCRIPT := preload("res://scripts/hazard_spikes.gd")
@@ -34,19 +34,26 @@ const IRON_GATE_SCRIPT := preload("res://scripts/hazard_iron_gate.gd")
 const BLOOD_BOUNTY_SCRIPT := preload("res://scripts/blood_bounty_mark.gd")
 const SCREEN_FX_SHADER := preload("res://shaders/screen_fx.gdshader")
 const MODAL_UI := preload("res://scripts/ui/modal_controller.gd")
-const PROP_TORCH := preload("res://assets/sprites/prop_torch_sconce.png")
+const PROP_TORCH := preload("res://assets/sprites/xmas/prop_candycane_torch.png")
 const PROP_BANNER := preload("res://assets/sprites/prop_gothic_banner.png")
-const PROP_FG_PILLAR := preload("res://assets/sprites/prop_fg_pillar.png")
+const PROP_FG_PILLAR := preload("res://assets/sprites/xmas/prop_fg_pillar_xmas.png")
 const PROP_RUBBLE := preload("res://assets/sprites/prop_rubble_decal.png")
 const PROP_PAWN_SCALE := preload("res://assets/sprites/prop_pawn_scale.png")
 const PROP_PAWN_CURTAIN := preload("res://assets/sprites/prop_pawn_curtain.png")
 const PROP_FORGE_ANVIL := preload("res://assets/sprites/prop_forge_anvil.png")
-const PROP_RELIC_PEDESTAL := preload("res://assets/sprites/prop_relic_pedestal.png")
+const PROP_RELIC_PEDESTAL := preload("res://assets/sprites/xmas/prop_gift_chest.png")
 const ANCIENT_BELL_SCRIPT := preload("res://scripts/hazard_ancient_bell.gd")
 const BLOOD_CRYSTAL_SCRIPT := preload("res://scripts/hazard_blood_crystal.gd")
 const VOID_RIFT_SCRIPT := preload("res://scripts/hazard_void_rift.gd")
 const CURSED_SHRINE_SCRIPT := preload("res://scripts/hazard_cursed_shrine.gd")
+const GIFT_BOX_SCRIPT := preload("res://scripts/hazard_gift_box.gd")
+const XMAS_EVENT := preload("res://scripts/data/xmas_event_data.gd")
 const MIRROR_WATER_SHADER := preload("res://shaders/mirror_water.gdshader")
+const AURORA_SHADER := preload("res://shaders/aurora_curtain.gdshader")
+const PROP_BONE_TREE := preload("res://assets/sprites/xmas/prop_bone_tree.png")
+const PROP_GARLAND_0 := preload("res://assets/sprites/xmas/prop_blood_garland_0.png")
+const PROP_GARLAND_1 := preload("res://assets/sprites/xmas/prop_blood_garland_1.png")
+const PROP_SNOW_FLAKE := preload("res://assets/sprites/xmas/prop_snow_flake.png")
 
 @onready var player: Player = $Player
 @onready var enemy_container: Node2D = $EnemyContainer
@@ -79,6 +86,12 @@ var _rebind_modal: Control = null
 var _boon_modal: Control = null
 var _pause_modal: Control = null
 var _end_modal: Control = null
+var _xmas_gift_modal: Control = null
+var _xmas_gift_opened_this_run: bool = false
+var _xmas_krampus_curse_next: bool = false
+var _xmas_naughty_bell_timer: float = -1.0
+var _xmas_naughty_frenzy_timer: float = 0.0
+var _xmas_naughty_warned: bool = false
 var _current_choices: Array = []
 
 # Key rebind capture state
@@ -93,6 +106,12 @@ var _god_rays_root: Node2D = null
 var _ground_fog_rect: TextureRect = null
 var _current_act: int = 1
 var _ember_particles: CPUParticles2D = null
+var _snow_fg_particles: CPUParticles2D = null
+var _aurora_rect: ColorRect = null
+var _aurora_mat: ShaderMaterial = null
+var _decor_garlands: Array[Sprite2D] = []
+var _garland_blink_t: float = 0.0
+var _garland_frame: int = 0
 var _screen_fx_mat: ShaderMaterial = null
 var _low_hp_flag: bool = false
 
@@ -321,6 +340,49 @@ func _on_input_device_changed(_is_pad: bool) -> void:
 
 func _build_atmosphere_and_lighting() -> void:
 	AtmosphereController.build_atmosphere_and_lighting(self)
+	_build_xmas_atmosphere()
+
+func _build_xmas_atmosphere() -> void:
+	_aurora_rect = ColorRect.new()
+	_aurora_rect.position = Vector2(0, 0)
+	_aurora_rect.size = Vector2(1280, 170)
+	_aurora_rect.z_index = -6
+	_aurora_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aurora_mat = ShaderMaterial.new()
+	_aurora_mat.shader = AURORA_SHADER
+	_aurora_mat.set_shader_parameter("intensity", 0.55)
+	_aurora_rect.material = _aurora_mat
+	_aurora_rect.visible = false
+	add_child(_aurora_rect)
+
+	_snow_fg_particles = CPUParticles2D.new()
+	_snow_fg_particles.texture = PROP_SNOW_FLAKE
+	_snow_fg_particles.position = Vector2(640, -16)
+	_snow_fg_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_snow_fg_particles.emission_rect_extents = Vector2(720, 10)
+	_snow_fg_particles.direction = Vector2(-0.28, 1.0)
+	_snow_fg_particles.spread = 18.0
+	_snow_fg_particles.gravity = Vector2(-6.0, 26.0)
+	_snow_fg_particles.initial_velocity_min = 24.0
+	_snow_fg_particles.initial_velocity_max = 58.0
+	_snow_fg_particles.lifetime = 8.5
+	_snow_fg_particles.preprocess = 4.0
+	_snow_fg_particles.amount = 16 if SettingsManager.reduced_screen_fx else 48
+	_snow_fg_particles.scale_amount_min = 0.7
+	_snow_fg_particles.scale_amount_max = 1.4
+	_snow_fg_particles.color = Color(0.88, 0.95, 1.0, 0.72)
+	_snow_fg_particles.z_index = 28
+	_snow_fg_particles.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_snow_fg_particles)
+
+func _apply_festive_accessibility() -> void:
+	if is_instance_valid(_snow_fg_particles):
+		_snow_fg_particles.amount = 16 if SettingsManager.reduced_screen_fx else 48
+		_snow_fg_particles.modulate.a = 0.55 if SettingsManager.reduced_screen_fx else 0.85
+	if is_instance_valid(_aurora_rect):
+		_aurora_rect.visible = (_current_act >= 3) and not SettingsManager.reduced_screen_fx
+	var base_frost := 0.16 if _current_act == 1 else (0.26 if _current_act == 2 else 0.38)
+	CombatJuice.set_screen_frost(base_frost)
 
 func _build_screen_post_fx() -> void:
 	AtmosphereController.build_screen_post_fx(self, SCREEN_FX_SHADER)
@@ -340,6 +402,7 @@ func _safe_reload_scene() -> void:
 
 func _apply_act_atmosphere(act_num: int) -> void:
 	AtmosphereController.apply_act_atmosphere(self, act_num)
+	_apply_festive_accessibility()
 
 func _has_sub_modal() -> bool:
 	return (is_instance_valid(_altar_modal) and _altar_modal.visible) \
@@ -403,6 +466,33 @@ func _process(delta: float) -> void:
 		var flick := 0.25 if SettingsManager.reduced_screen_fx else 1.0
 		l.energy = 1.02 + (sin(t * 6.5 + phase) * 0.10 + sin(t * 14.2 + phase * 2.0) * 0.05) * flick
 		l.texture_scale = 1.62 + sin(t * 5.2 + phase) * 0.07 * flick
+	if _game_started and not get_tree().paused and not _room_cleared and not _active_room_is_boss and not _in_forge_room and not _in_pawnshop_room:
+		if _xmas_naughty_bell_timer > 0.0:
+			_xmas_naughty_bell_timer -= delta
+			if not _xmas_naughty_warned and _xmas_naughty_bell_timer <= 3.0 and _xmas_naughty_bell_timer > 0.0:
+				_xmas_naughty_warned = true
+				if is_instance_valid(player) and is_instance_valid(effects_layer):
+					CombatJuice.spawn_callout(player.global_position + Vector2(-42, -44), "❄ 霜钟将鸣 (3s)...", Color(0.68, 0.92, 1.0), effects_layer)
+			if _xmas_naughty_bell_timer <= 0.0:
+				_xmas_naughty_frenzy_timer = 8.0
+				CombatJuice.blood_moon_frenzy_active = true
+				CombatJuice.play_sfx("bell_toll", 0.04, -1.0)
+				CombatJuice.shake(4.0, Vector2.UP)
+				if is_instance_valid(player) and is_instance_valid(effects_layer):
+					CombatJuice.spawn_callout(player.global_position + Vector2(-56, -46), "❄ 坎卜斯霜钟响起！8秒高伤互博！", Color(1.0, 0.36, 0.42), effects_layer)
+		if _xmas_naughty_frenzy_timer > 0.0:
+			_xmas_naughty_frenzy_timer -= delta
+			if _xmas_naughty_frenzy_timer <= 0.0:
+				CombatJuice.blood_moon_frenzy_active = false
+	if not _decor_garlands.is_empty() and not SettingsManager.reduced_screen_fx:
+		_garland_blink_t += delta
+		if _garland_blink_t >= 0.55:
+			_garland_blink_t = 0.0
+			_garland_frame = 1 - _garland_frame
+			var gtex := PROP_GARLAND_1 if _garland_frame == 1 else PROP_GARLAND_0
+			for gs in _decor_garlands:
+				if is_instance_valid(gs):
+					gs.texture = gtex
 
 	# Vignette intensity/color is managed centrally by CombatJuice (Blood-Debt + Low-HP synesthesia)
 
@@ -410,7 +500,7 @@ func _process(delta: float) -> void:
 		return
 	var kb_nav := Input.is_action_just_pressed("ui_up") or Input.is_action_just_pressed("ui_down") or Input.is_action_just_pressed("ui_left") or Input.is_action_just_pressed("ui_right") or Input.is_action_just_pressed("ui_accept")
 	if SettingsManager.using_gamepad or kb_nav:
-		for m_root in [_receipt_modal, _rebind_modal, _settings_modal, _heat_modal, _mastery_modal, _altar_modal, _pawnshop_modal, _forge_modal, _boon_modal, _relic_modal, _pause_modal, _end_modal, _history_modal, _codex_modal, _title_modal]:
+		for m_root in [_receipt_modal, _rebind_modal, _settings_modal, _heat_modal, _mastery_modal, _altar_modal, _pawnshop_modal, _forge_modal, _boon_modal, _relic_modal, _xmas_gift_modal, _pause_modal, _end_modal, _history_modal, _codex_modal, _title_modal]:
 			if is_instance_valid(m_root) and m_root.visible:
 				if (m_root == _boon_modal and _boon_input_guard > 0.0) or (m_root == _relic_modal and _relic_input_guard > 0.0):
 					break
@@ -465,6 +555,8 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_relic_modal) and _relic_modal.visible:
 		_relic_input_guard = maxf(0.0, _relic_input_guard - delta)
 		return
+	if is_instance_valid(_xmas_gift_modal) and _xmas_gift_modal.visible:
+		return
 
 	if is_instance_valid(_end_modal) and _end_modal.visible:
 		if Input.is_action_just_pressed("reset_wave"):
@@ -499,7 +591,7 @@ func _process(delta: float) -> void:
 			CombatJuice.blood_moon_frenzy_active = true
 			CombatJuice.play_sfx("bell_toll", 0.03, 0.0)
 			CombatJuice.flash_screen_vignette(hud, Color(0.68, 0.04, 0.14, 0.62), 0.70)
-			MODAL_UI.show_narrative_subtitle(hud, "血月古钟狂潮", "「古钟敲响！8秒内敌我高伤互博，清房额外赏金 +35 灵魂！」", Color(1.0, 0.28, 0.38), 2.8)
+			MODAL_UI.show_narrative_subtitle(hud, "永夜血钟狂潮", "「午夜霜钟敲响！8秒内敌我高伤互博，清房额外赏金 +35 灵魂！」", Color(1.0, 0.28, 0.38), 2.8)
 	if is_instance_valid(_ghost_runner) and _game_started and not _in_dojo_mode:
 		var el := CombatJuice.get_run_seconds()
 		_ghost_runner.update_tick(delta, el, player, player.facing if is_instance_valid(player) else 1, _in_forge_room or _in_pawnshop_room or _in_boss_rush or _in_secret_act4)
@@ -801,7 +893,7 @@ func _close_top_sub_modal() -> void:
 		_show_title_screen()
 
 func _show_title_screen() -> void:
-	TitleSettingsModals.show_title_screen(self, "DARK FANTASY ACTION ROGUELITE · v40.6.0 典当狂徒")
+	TitleSettingsModals.show_title_screen(self, "DARK FANTASY ACTION ROGUELITE · v40.6.0 圣诞特别版")
 
 func _open_altar_modal() -> void:
 	MetaModals.open_altar_modal(self)
@@ -819,6 +911,9 @@ func _clear_blood_moon_event(award_bonus: bool = false) -> void:
 	var was_active := _moon_event_active_timer > 0.0 or CombatJuice.blood_moon_frenzy_active
 	_moon_event_countdown = -1.0
 	_moon_event_active_timer = 0.0
+	_xmas_naughty_bell_timer = -1.0
+	_xmas_naughty_frenzy_timer = 0.0
+	_xmas_naughty_warned = false
 	_moon_event_warned = false
 	CombatJuice.blood_moon_frenzy_active = false
 	if award_bonus and was_active:
@@ -954,6 +1049,10 @@ func _begin_run(auto_start_room: bool = true, is_dojo: bool = false) -> void:
 	_pawnshop_debt_owed = false
 	_pawnshop_heist_used = false
 	_in_boss_rush = false
+	_xmas_gift_opened_this_run = false
+	_xmas_krampus_curse_next = false
+	if is_instance_valid(player):
+		player._xmas_sleigh_bonus_mult = 1.0
 	_cursed_trial_active = false
 	_cursed_trial_timer = 0.0
 	_dojo_all_relics = false
@@ -1089,12 +1188,16 @@ func _start_boss_rush_stage(stage_idx: int) -> void:
 	_room_label.text = String(room_data["name"])
 	_room_sub_label.text = "四王连战模式 · 每战 +20 灵魂，终战 +60（共 +140 灵魂）！"
 	CombatJuice.play_bgm_track("bgm_mirror_boss" if act_num == 4 else "bgm_boss", 0.5)
-	MODAL_UI.show_narrative_subtitle(hud, "四王连战", String(room_data["hint"]), Color(1.0, 0.42, 0.52), 2.6)
+	MODAL_UI.show_narrative_subtitle(hud, "极夜雪橇连战", String(room_data["hint"]), Color(1.0, 0.42, 0.52), 2.6)
+	if _xmas_krampus_curse_next:
+		_xmas_krampus_curse_next = false
+		if is_instance_valid(effects_layer) and is_instance_valid(player):
+			CombatJuice.spawn_callout(player.global_position + Vector2(-46, -50), "❄ 坎卜斯黑炭诅咒生效！敌群狂暴！", Color(1.0, 0.36, 0.42), effects_layer)
 	for s in room_data["spawns"]:
 		_spawn_enemy(s["type"], float(s["x"]), float(s["y"]), bool(s["elite"]))
 
 func _toggle_pause() -> void:
-	if not _game_started or is_instance_valid(_end_modal) or is_instance_valid(_boon_modal) or is_instance_valid(_relic_modal) or _has_sub_modal():
+	if not _game_started or is_instance_valid(_end_modal) or is_instance_valid(_boon_modal) or is_instance_valid(_relic_modal) or is_instance_valid(_xmas_gift_modal) or _has_sub_modal():
 		return
 	if is_instance_valid(_pause_modal):
 		_pause_modal.queue_free()
@@ -1553,6 +1656,17 @@ func _on_room_cleared() -> void:
 	if not is_instance_valid(player) or player.hp <= 0:
 		return
 	_room_cleared = true
+	_xmas_naughty_bell_timer = -1.0
+	_xmas_naughty_warned = false
+	if _xmas_naughty_frenzy_timer > 0.0:
+		_xmas_naughty_frenzy_timer = 0.0
+		CombatJuice.blood_moon_frenzy_active = false
+	if _active_room_is_boss and not _in_dojo_mode and SettingsManager.has_heat_pact("naughty_list"):
+		CombatJuice.unlock_achievement("naughty_list")
+	if SettingsManager.has_heat_pact("naughty_list") and not _active_room_is_boss and not _in_boss_rush and not _in_dojo_mode:
+		CombatJuice.bonus_souls += 40
+		if is_instance_valid(player) and is_instance_valid(effects_layer):
+			CombatJuice.spawn_callout(player.global_position + Vector2(-46, -54), "❄ 顽皮清单清房赏金 +40 灵魂", Color(1.0, 0.86, 0.36), effects_layer)
 	if _debt_collector_room_active:
 		_debt_collector_room_active = false
 		CombatJuice.bonus_souls += 45
@@ -1634,7 +1748,8 @@ func _on_room_cleared() -> void:
 			var total_num := ChapterData.BOSS_RUSH_ROOMS.size()
 			var main_stages := maxi(1, total_num - 1)
 			var br_sub := ("%s · 终极加演：血月审讯庭！" % br_rec_txt) if next_num == total_num else ("%s · 迎接第 %d/%d 战" % [br_rec_txt, next_num, main_stages])
-			_spawn_branch_portal(460.0, "boss_rush_next", "【猩红王座门】下一位君主", br_sub, Color(1.0, 0.36, 0.48))
+			_spawn_branch_portal(480.0, "boss_rush_next", "【极夜雪橇门】下一位圣诞君主", br_sub, Color(1.0, 0.36, 0.48))
+			_spawn_branch_portal(160.0, "sleigh_throne_gift", "【雪橇王座礼盒】二选一补给", "拆开圣夜礼盒强化自身后再迎战下位君主", Color(1.0, 0.86, 0.34))
 			_portal_grace_timer = 0.55
 			_refresh_dynamic_key_prompts()
 			_pending_boon_picks = 1
@@ -1673,6 +1788,10 @@ func _on_room_cleared() -> void:
 	var portal_specs: Array[Dictionary] = RouteResolver.build_portal_specs(_current_room, next_room, _shard_collected_acts, _memory_shards, _pawnshop_heist_used, _in_dojo_mode, px)
 	for spec in portal_specs:
 		_spawn_branch_portal(float(spec["x"]), String(spec["route"]), String(spec["title"]), String(spec["sub"]), spec["tint"])
+	if not _xmas_gift_opened_this_run and not _active_room_is_boss and not _in_boss_rush and not _in_secret_act4:
+		var px_left: float = float(px.get("left", 150.0))
+		var gift_x := 196.0 if _current_layout_id == "crumbling_bridge" else (px_left - 96.0 if CombatJuice.arena_right_x > 660.0 else 90.0)
+		_spawn_branch_portal(gift_x, "xmas_mystery_gift", "【平安夜神秘礼盒】三选一盲盒", "拆开圣诞魔君留下的神秘礼盒（每局一次）", Color(1.0, 0.86, 0.36))
 
 	_portal_grace_timer = 0.55
 	_refresh_dynamic_key_prompts()
@@ -1688,6 +1807,21 @@ func _on_room_cleared() -> void:
 		_show_boon_modal()
 
 func _enter_next_room(route_id: String) -> void:
+	if route_id == "xmas_mystery_gift":
+		for pi in range(_portal_choices.size() - 1, -1, -1):
+			if String(_portal_choices[pi].get("route", "")) == "xmas_mystery_gift":
+				var pnode: Node = _portal_choices[pi].get("node") as Node
+				if is_instance_valid(pnode):
+					pnode.queue_free()
+				_portal_choices.remove_at(pi)
+		if is_instance_valid(_portal_intel_card):
+			_portal_intel_card.visible = false
+		_show_xmas_mystery_gift_modal()
+		return
+	if route_id == "sleigh_throne_gift":
+		_clear_portals()
+		_show_sleigh_throne_gift_modal()
+		return
 	RouteResolver.enter_next_room(self, route_id)
 
 func _show_pawnshop_modal() -> void:
@@ -1708,7 +1842,7 @@ func _show_pawnshop_modal() -> void:
 	MODAL_UI.create_gothic_panel(_pawnshop_modal, Rect2(26, 22, 588, 316), Color(0.84, 0.44, 1.0))
 
 	var ttl := Label.new()
-	ttl.text = "【血契当铺】恶魔典当商 — 典当肉身或灵魂，换取禁忌之力"
+	ttl.text = XMAS_EVENT.PAWNSHOP_TITLE
 	ttl.position = Vector2(40, 34)
 	ttl.size = Vector2(560, 22)
 	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1907,7 +2041,7 @@ func _start_secret_act4() -> void:
 		_parallax_mid.modulate = Color(0.86, 0.90, 1.0, 0.92)
 	CombatJuice.play_bgm_track("bgm_mirror_boss", 0.5)
 	CombatJuice.spawn_callout(Vector2(210, 128), "隐藏第四幕 · 镜渊自我战!", Color(1.0, 0.34, 0.56), effects_layer)
-	MODAL_UI.show_narrative_subtitle(hud, "镜渊残影", "「三枚记忆已归位——踏入镜面，斩断与你同源的执念吧。」", Color(0.45, 0.96, 1.0), 2.8)
+	MODAL_UI.show_narrative_subtitle(hud, "极夜冰镜残影", "「三枚圣夜记忆已归位——踏入冰镜，斩断与你同源的极夜执念吧。」", Color(0.56, 0.96, 1.0), 2.8)
 	for s in room_data["spawns"]:
 		_spawn_enemy(s["type"], float(s["x"]), float(s["y"]), bool(s["elite"]))
 	get_tree().paused = false
@@ -1950,10 +2084,10 @@ func _enter_forge_room() -> void:
 	CombatJuice.play_sfx("anvil_clang", 0.04, -2.0)
 	player.global_position = Vector2(96, 300)
 	player.velocity = Vector2.ZERO
-	_room_label.text = "【残魂铁匠铺 · 实体锻造房】重铸神兵或熔铸双神魂印"
+	_room_label.text = "❄ 【北极霜炉 · 圣诞锻造房】重铸圣夜神兵或熔铸双神魂印"
 	if is_instance_valid(_room_sub_label):
 		_room_sub_label.text = "安全缓冲房 · 自由与残魂铁砧交互"
-	MODAL_UI.show_narrative_subtitle(hud, "残魂铁匠", "「余烬未冷，刀锋可重铸……把你的剑与旧印放上铁砧吧。」", Color(1.0, 0.68, 0.28), 2.8)
+	MODAL_UI.show_narrative_subtitle(hud, "北极铁匠", "「壁炉未冷，寒铁可重铸……把你的圣诞神兵与旧印放上雪砧吧。」", Color(1.0, 0.74, 0.32), 2.8)
 	_spawn_branch_portal(320.0, "forge_talk", "【残魂铁砧】", "重铸武器词缀 / 熔铸双神魂印", Color(1.0, 0.62, 0.22))
 	_spawn_branch_portal(545.0, "forge_leave", "【启程传送门】", "离开铁匠铺，前往下一区域", Color(0.42, 0.92, 1.0))
 	_refresh_dynamic_key_prompts()
@@ -1978,7 +2112,7 @@ func _show_forge_modal() -> void:
 	MODAL_UI.create_gothic_panel(_forge_modal, Rect2(26, 22, 588, 316), Color(1.0, 0.62, 0.22))
 
 	var ttl := Label.new()
-	ttl.text = "【残魂铁匠铺】重铸武器词缀 · 淬火飞升 · 献祭熔铸"
+	ttl.text = XMAS_EVENT.FORGE_TITLE
 	ttl.position = Vector2(40, 34)
 	ttl.size = Vector2(560, 22)
 	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2195,7 +2329,7 @@ func _enter_pawnshop_room() -> void:
 	_play_room_fade_in()
 	background.texture = BG_BLOODMOON
 	CombatJuice.play_sfx("pawn_whisper", 0.04, -2.0)
-	MODAL_UI.show_narrative_subtitle(hud, "暗渊掌柜", "「鲜血与魂火皆可称重……今夜，你愿典当哪一寸灵魂？」", Color(0.88, 0.52, 1.0), 2.8)
+	MODAL_UI.show_narrative_subtitle(hud, "顽皮清单掌柜", "「善恶与魂火皆可称重……平安夜里，你愿典当哪一寸灵魂？」", Color(0.92, 0.58, 1.0), 2.8)
 	if is_instance_valid(_parallax_mid):
 		_parallax_mid.texture = PARALLAX_BLOOD
 		_parallax_mid.modulate = Color.WHITE
@@ -2203,9 +2337,9 @@ func _enter_pawnshop_room() -> void:
 	CombatJuice.set_combat_bgm_intensity(false)
 	player.global_position = Vector2(96, 300)
 	player.velocity = Vector2.ZERO
-	_room_label.text = "【黑渊当铺 · 实体缓冲房】自由走动与暗渊掌柜交易"
+	_room_label.text = "❄ 【顽皮当铺 · 圣夜缓冲房】自由走动与顽皮掌柜交易"
 	if is_instance_valid(_room_sub_label):
-		_room_sub_label.text = "安全缓冲房 · 自由与暗渊掌柜交易"
+		_room_sub_label.text = "炉火安全房 · 自由与顽皮掌柜交易"
 	CombatJuice.spawn_callout(Vector2(215, 136), "欢迎踏入黑渊当铺 — 走近中央祭台与掌柜交易", Color(0.88, 0.48, 1.0), effects_layer)
 	_spawn_branch_portal(320.0, "pawnshop_talk", "【暗渊掌柜祭台】", "典当血量/灵魂换取恶魔神契", Color(0.86, 0.38, 1.0))
 	_spawn_branch_portal(545.0, "pawnshop_leave", "【启程传送门】", "离开当铺，前往下一区域", Color(0.42, 0.92, 1.0))
@@ -2270,7 +2404,7 @@ func _pawn_deal_heist() -> void:
 		player._flame_decay_delay = 3.5
 		player._emit_stats()
 		CombatJuice.play_sfx("boss_roar", 0.04, -3.0)
-		MODAL_UI.show_narrative_subtitle(hud, "暗渊掌柜", "「胆敢白嫖黑渊的筹码……下一个房间，讨债人将亲自收走你的命！」", Color(1.0, 0.30, 0.42), 2.8)
+		MODAL_UI.show_narrative_subtitle(hud, "顽皮清单掌柜", "「你已被划入最黑的顽皮清单……下一个房间，讨债人将亲自上门！」", Color(1.0, 0.30, 0.42), 2.8)
 		_close_pawnshop(false, true)
 		_pending_boon_picks = 1
 		_show_boon_modal()
@@ -2548,13 +2682,13 @@ func _on_player_died() -> void:
 
 func _compute_rank(victory: bool) -> String:
 	if not victory:
-		return "B · 幽暗行者"
+		return "B · 雪夜幽暗行者"
 	var score := CombatJuice.execute_count * 15 + CombatJuice.parry_count * 15 + CombatJuice.max_combo * 2
 	if score >= 90:
-		return "SSS · 暗影死神"
+		return "SSS · 永夜圣诞死神"
 	elif score >= 50:
-		return "S · 斩魂领主"
-	return "A · 破晓骑士"
+		return "S · 霜夜斩魂领主"
+	return "A · 圣夜破晓骑士"
 
 func _show_relic_modal() -> void:
 	var active_trial := "" if _in_dojo_mode else SettingsManager.challenge_trial
@@ -2727,7 +2861,179 @@ func _play_boss_intro_banner(boss_title: String, subtitle: String) -> void:
 	HudController.play_boss_intro_banner(self, boss_title, subtitle)
 
 func _on_boss_phase2_entered(boss_title: String, quote: String, accent_color: Color) -> void:
+	if not SettingsManager.reduced_screen_fx and is_instance_valid(effects_layer):
+		for b_node in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(b_node) and b_node.has_signal("boss_hp_changed"):
+				var bp := (b_node as Node2D).global_position
+				CombatJuice.spawn_ring_wave(bp, 14.0, 140.0, Color(0.56, 0.94, 1.0, 0.88), 0.38, effects_layer, 3.8, 1.0)
+				CombatJuice.spawn_ring_wave(bp, 10.0, 105.0, accent_color, 0.30, effects_layer, 3.0, 1.0)
+				CombatJuice.spawn_hit_sparks(bp, Vector2(0, -1), Color(0.82, 0.96, 1.0), 16, effects_layer)
+				break
 	HudController.on_boss_phase2_entered(self, boss_title, quote, accent_color)
 
 func _open_heat_modal() -> void:
 	MetaModals.open_heat_modal(self)
+func _show_xmas_mystery_gift_modal() -> void:
+	CombatJuice.cancel_hitstop()
+	SettingsManager.stop_gamepad_vibration()
+	get_tree().paused = true
+	if is_instance_valid(_xmas_gift_modal):
+		_xmas_gift_modal.queue_free()
+	_xmas_gift_modal = Control.new()
+	_xmas_gift_modal.size = Vector2(640, 360)
+	_xmas_gift_modal.z_index = 100
+	_xmas_gift_modal.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud.add_child(_xmas_gift_modal)
+	var dim := ColorRect.new()
+	dim.size = Vector2(640, 360)
+	dim.color = Color(0.03, 0.04, 0.08, 0.84)
+	_xmas_gift_modal.add_child(dim)
+	MODAL_UI.create_gothic_panel(_xmas_gift_modal, Rect2(38, 28, 564, 304), Color(1.0, 0.84, 0.34))
+	var ttl := Label.new()
+	ttl.text = "❄ 平安夜神秘礼盒 · 择一拆封（每局限定）"
+	ttl.position = Vector2(40, 42)
+	ttl.size = Vector2(560, 22)
+	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ttl.add_theme_font_size_override("font_size", 14)
+	ttl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.38))
+	_xmas_gift_modal.add_child(ttl)
+	var is_asura := SettingsManager.challenge_trial == "one_hp_asura" and not _in_dojo_mode
+	var btns: Array = []
+	for i in range(XMAS_EVENT.MYSTERY_GIFTS.size()):
+		var g: Dictionary = XMAS_EVENT.MYSTERY_GIFTS[i]
+		var gid := String(g["id"])
+		var gcol: Color = g["color"]
+		var btn := Button.new()
+		btn.position = Vector2(58 + i * 178, 82)
+		btn.size = Vector2(166, 220)
+		btn.pressed.connect(_apply_xmas_mystery_gift.bind(gid))
+		MODAL_UI.style_gothic_button(btn, gcol)
+		_xmas_gift_modal.add_child(btn)
+		btns.append(btn)
+		var lbl := Label.new()
+		lbl.position = Vector2(10, 16)
+		lbl.size = Vector2(146, 188)
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.add_theme_font_size_override("font_size", 10)
+		lbl.add_theme_color_override("font_color", Color(0.96, 0.94, 0.98))
+		var desc_txt := String(g["asura_desc"]) if is_asura else String(g["desc"])
+		lbl.text = "【%s】\n[%s]\n\n%s" % [String(g["name"]), String(g["tag"]), desc_txt]
+		btn.add_child(lbl)
+	MODAL_UI.wire_focus_chain(btns, true)
+	if not btns.is_empty():
+		(btns[0] as Button).grab_focus()
+
+func _apply_xmas_mystery_gift(gid: String) -> void:
+	if not is_instance_valid(_xmas_gift_modal) or not _xmas_gift_modal.visible:
+		return
+	_xmas_gift_opened_this_run = true
+	_xmas_gift_modal.visible = false
+	_xmas_gift_modal.queue_free()
+	_xmas_gift_modal = null
+	CombatJuice.play_sfx("gift_burst", 0.04, -1.0)
+	var is_asura := SettingsManager.challenge_trial == "one_hp_asura" and not _in_dojo_mode
+	if gid == "gift_crimson_box":
+		if is_instance_valid(player):
+			if is_asura:
+				player.soul_flame = maxf(0.0, player.soul_flame - 20.0)
+			else:
+				player.hp = maxi(1, player.hp - 18)
+			var rel_choices := RelicData.pick_three(player.relics, SettingsManager.challenge_trial if not _in_dojo_mode else "")
+			if not rel_choices.is_empty():
+				player.grant_relic(String(rel_choices[0]["id"]))
+			player._emit_stats()
+		CombatJuice.bonus_souls += 45
+		get_tree().paused = false
+	elif gid == "gift_frost_box":
+		if is_instance_valid(player):
+			if is_asura:
+				player.soul_aegis_charges = mini(2, player.soul_aegis_charges + 1)
+				player._gain_soul_flame(50.0)
+			else:
+				player.heal(int(round(float(player.max_hp) * 0.35)))
+				player._gain_soul_flame(40.0)
+			player._emit_stats()
+		_pending_boon_picks += 1
+		_show_boon_modal()
+	else:
+		CombatJuice.bonus_souls += 90
+		_xmas_krampus_curse_next = true
+		_pending_boon_picks += 1
+		_show_boon_modal()
+	_portal_grace_timer = 0.45
+
+func _show_sleigh_throne_gift_modal() -> void:
+	CombatJuice.cancel_hitstop()
+	SettingsManager.stop_gamepad_vibration()
+	get_tree().paused = true
+	if is_instance_valid(_xmas_gift_modal):
+		_xmas_gift_modal.queue_free()
+	_xmas_gift_modal = Control.new()
+	_xmas_gift_modal.size = Vector2(640, 360)
+	_xmas_gift_modal.z_index = 100
+	_xmas_gift_modal.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud.add_child(_xmas_gift_modal)
+	var dim := ColorRect.new()
+	dim.size = Vector2(640, 360)
+	dim.color = Color(0.03, 0.04, 0.08, 0.84)
+	_xmas_gift_modal.add_child(dim)
+	MODAL_UI.create_gothic_panel(_xmas_gift_modal, Rect2(88, 56, 464, 248), Color(1.0, 0.84, 0.34))
+	var ttl := Label.new()
+	ttl.text = "❄ 雪橇王座礼盒 · 战前补给二选一"
+	ttl.position = Vector2(96, 70)
+	ttl.size = Vector2(448, 22)
+	ttl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ttl.add_theme_font_size_override("font_size", 14)
+	ttl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.38))
+	_xmas_gift_modal.add_child(ttl)
+	var is_asura := SettingsManager.challenge_trial == "one_hp_asura" and not _in_dojo_mode
+	var btns: Array = []
+	for i in range(XMAS_EVENT.SLEIGH_THRONE_GIFTS.size()):
+		var sg: Dictionary = XMAS_EVENT.SLEIGH_THRONE_GIFTS[i]
+		var sgid := String(sg["id"])
+		var btn := Button.new()
+		btn.position = Vector2(114 + i * 214, 108)
+		btn.size = Vector2(198, 170)
+		btn.pressed.connect(_apply_sleigh_throne_gift.bind(sgid))
+		MODAL_UI.style_gothic_button(btn, sg["color"])
+		_xmas_gift_modal.add_child(btn)
+		btns.append(btn)
+		var lbl := Label.new()
+		lbl.position = Vector2(12, 20)
+		lbl.size = Vector2(174, 134)
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.text = "【%s】\n\n%s" % [String(sg["name"]), String(sg["asura_desc"]) if is_asura else String(sg["desc"])]
+		btn.add_child(lbl)
+	MODAL_UI.wire_focus_chain(btns, true)
+	if not btns.is_empty():
+		(btns[0] as Button).grab_focus()
+
+func _apply_sleigh_throne_gift(sgid: String) -> void:
+	if not is_instance_valid(_xmas_gift_modal) or not _xmas_gift_modal.visible:
+		return
+	_xmas_gift_modal.visible = false
+	_xmas_gift_modal.queue_free()
+	_xmas_gift_modal = null
+	CombatJuice.play_sfx("gift_burst", 0.04, -1.0)
+	var is_asura := SettingsManager.challenge_trial == "one_hp_asura" and not _in_dojo_mode
+	if sgid == "sleigh_heal":
+		if is_instance_valid(player):
+			if is_asura:
+				player.soul_aegis_charges = mini(2, player.soul_aegis_charges + 1)
+				player._gain_soul_flame(50.0)
+			else:
+				player.heal(int(round(float(player.max_hp) * 0.50)))
+				player._gain_soul_flame(45.0)
+			player.clear_transient_combat_states()
+			player._emit_stats()
+	else:
+		if is_instance_valid(player):
+			player._xmas_sleigh_bonus_mult += 0.15
+		CombatJuice.bonus_souls += 35
+	get_tree().paused = false
+	_start_boss_rush_stage(_boss_rush_idx + 1)

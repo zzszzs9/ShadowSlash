@@ -10,9 +10,11 @@ config_version=5
 
 [application]
 
-config/name="暗影斩魂 ShadowSlash v40.6.0"
-config/description="暗黑魔幻 2D 横版动作肉鸽 - 暗影斩魂：暗黑魔幻 2D 横版动作肉鸽"
+config/name="暗影斩魂 ShadowSlash 圣诞特别版 v40.6.0"
+config/description="暗黑哥特圣诞特别版（永夜降诞祭 · Silent Blood Night）"
 run/main_scene="res://scenes/main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="ShadowSlash_Christmas"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [autoload]

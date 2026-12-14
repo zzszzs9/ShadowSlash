@@ -264,6 +264,9 @@ func _execute_pending_spell(player: Node2D) -> void:
 				CombatJuice.play_sfx("boss_roar", 0.14, -4.0)
 
 func _fire_orb_fan(player: Node2D) -> void:
+	var ef_n := get_tree().get_first_node_in_group("effects_layer")
+	if is_instance_valid(ef_n):
+		CombatJuice.spawn_hit_sparks(global_position + Vector2(0, -14), Vector2(0, -1), Color(0.76, 0.94, 1.0), 8, ef_n)
 	var effects := _get_effects_layer()
 	var base_dir := (player.global_position - global_position).normalized()
 	var angles := [-0.36, -0.18, 0.0, 0.18, 0.36] if phase2 else [-0.25, 0.0, 0.25]
@@ -324,7 +327,10 @@ func take_damage(amount: int, knockback: Vector2, is_crit: bool = false, bypass_
 		CombatJuice.play_sfx("boss_roar", 0.03, -1.0, true, -1.0, true)
 		CombatJuice.shake(7.5, Vector2.UP)
 		CombatJuice.trigger_shockwave(global_position, 0.038, 0.36)
-		CombatEventBus.boss_phase2_entered.emit(str(narr["title"]), str(narr["phase2"]), Color(1.0, 0.28, 0.48))
+		CombatEventBus.boss_phase2_entered.emit(str(narr["title"]), str(narr["phase2"]), Color(1.0, 0.32, 0.42))
+		var ef_n2 := get_tree().get_first_node_in_group("effects_layer")
+		if is_instance_valid(ef_n2):
+			CombatJuice.spawn_ring_wave(global_position, 12.0, 138.0, Color(0.62, 0.94, 1.0, 0.90), 0.32, ef_n2, 4.0, 1.0)
 		if _stagger_timer <= 0.0:
 			_state = State.HOVER
 			_state_timer = 0.95
